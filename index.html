@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#4a90d9">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="鹤职院导航">
+<meta name="application-name" content="鹤职院导航">
+<title>鹤职院 AR 校园导航</title>
+<style>
+:root{
+  --blue:#4a90d9; --blue-deep:#2f6fb5; --blue-soft:#e8f1fb; --blue-line:#cfe0f2;
+  --bg:#f6f9fd; --card:#ffffff; --ink:#22313f; --ink2:#5c7186;
+  --line:#e3ebf4; --ok:#2e9e6b; --warn:#e6a23c; --danger:#e05a5a;
+  --radius:14px; --shadow:0 4px 16px rgba(47,111,181,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; touch-action:manipulation;
+  overscroll-behavior:none;
+}
+#app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* ---------- 顶栏 ---------- */
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--blue),#6aa8e8);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand .logo img{width:100%;height:100%;border-radius:11px;display:block;object-fit:cover}
+.brand .t1{font-size:16px;font-weight:700;letter-spacing:.5px}
+.brand .t2{font-size:11px;color:var(--ink2);margin-top:2px}
+.badge{font-size:11px;color:var(--blue-deep);background:var(--blue-soft);border:1px solid var(--blue-line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+/* ---------- 视图 ---------- */
+.view{flex:1;display:none;overflow-y:auto;padding:4px 14px 86px;scrollbar-width:thin;scrollbar-color:#c6d6e8 transparent}
+.view::-webkit-scrollbar{width:4px}
+.view::-webkit-scrollbar-thumb{background:#c6d6e8;border-radius:4px}
+.view::-webkit-scrollbar-track{background:transparent}
+.view.active{display:block}
+/* ---------- 通用卡片/按钮 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:10px}
+.card-t .ic{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--blue),#6aa8e8);color:#fff;width:100%;font-family:inherit}
+.btn:active{opacity:.85}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:var(--blue-soft);color:var(--blue-deep);border:1px solid var(--blue-line)}
+.btn-danger{background:#fdeeee;color:var(--danger);border:1px solid #f3d2d2}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--blue-line);background:#fff;color:var(--blue-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;font-family:inherit}
+.icon-btn:active{background:var(--blue-soft)}
+.ipt,.sel{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink);background:#fff;outline:none;font-family:inherit}
+.ipt:focus,.sel:focus{border-color:var(--blue)}
+.form-row{margin-bottom:10px}
+.form-row2{display:flex;gap:8px;margin-bottom:10px}
+.tip{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:10px}
+.empty{text-align:center;color:var(--ink2);padding:28px 0;font-size:13px}
+.hint-card{background:#fff8ec;border:1px solid #f2dfb2;color:#8a6420;border-radius:var(--radius);padding:12px 14px;font-size:12.5px;line-height:1.7;margin:6px 0 12px;display:flex;gap:10px;align-items:flex-start}
+.hint-card .ic{flex:0 0 auto;margin-top:2px;color:var(--warn)}
+/* ---------- 首页 ---------- */
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink2)}
+.search-wrap .ipt{padding-left:38px;background:#fff;border-radius:999px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.dest-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:box-shadow .15s}
+.dest-card:active{box-shadow:var(--shadow)}
+.dest-ic{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue-deep);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.dest-info{flex:1;min-width:0}
+.dest-name{font-weight:600;font-size:14.5px}
+.dest-desc{font-size:12px;color:var(--ink2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dest-dist{font-size:12px;color:var(--blue-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dest-card>.ic{color:#b9c9dc;flex:0 0 auto}
+/* ---------- 地图 ---------- */
+#mapWrap{position:relative;margin:0 -14px;height:100%;min-height:420px}
+#mapCanvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+#mapCanvas:active{cursor:grabbing}
+.zoom-col{position:absolute;right:12px;bottom:150px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.edit-col{right:auto;left:12px}
+.icon-btn.active{background:#dbeafc;border-color:#9fc3e8;color:#2b6cb0}
+.glass{background:rgba(255,255,255,.78);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 24px rgba(31,72,120,.14)}
+#mapInfo{position:absolute;left:12px;right:64px;bottom:16px;border-radius:16px;padding:12px 14px;z-index:5}
+#mapTargetLine{font-size:13.5px;font-weight:600;margin-bottom:8px}
+#mapTargetLine b{color:var(--blue-deep)}
+#mapInfo .btn-row{gap:8px}
+#mapInfo .btn{padding:9px 12px;font-size:13px}
+#mapSheet{position:absolute;left:12px;right:12px;bottom:16px;border-radius:16px;padding:14px;z-index:6;display:none}
+#mapSheet.show{display:block}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#sheetName{font-weight:700;font-size:15px}
+#sheetMeta{font-size:12px;color:var(--ink2);margin-bottom:10px;line-height:1.6}
+/* ---------- AR ---------- */
+#arView{position:fixed;inset:0;z-index:60;display:none;background:#0e1b2a}
+#arView.active{display:block}
+body.ar-on #bottombar,body.ar-on #topbar{display:none}
+#arVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0e1b2a}
+#arFallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#eaf3fc;
+  background:linear-gradient(165deg,#8fb8e0 0%,#b9d4ee 38%,#e6eef8 70%,#dce8f4 100%)}
+#arFallback::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 56px)}
+#arFallback .fb-ic{opacity:.5;transform:scale(2.6);position:relative;z-index:1}
+#fbMsg{font-size:13px;line-height:1.8;color:#22313f;background:rgba(255,255,255,.72);border-radius:12px;padding:10px 16px;max-width:82vw;position:relative;z-index:1}
+.fb-tip{font-size:11px;color:rgba(34,49,63,.65);position:relative;z-index:1}
+#compassCanvas{position:absolute;top:0;left:0;width:100%;height:56px;z-index:10;touch-action:none;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.6)}
+#arTop{position:absolute;top:64px;left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:10;flex-wrap:wrap}
+.glass-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);font-family:inherit}
+.glass-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.glass-select{border:none;border-radius:999px;padding:9px 12px;font-size:13px;color:var(--ink);background:rgba(255,255,255,.82);outline:none;font-family:inherit;max-width:180px}
+#arrowWrap{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;transition:opacity .3s}
+#arrowSvg{width:78px;height:78px;filter:drop-shadow(0 4px 10px rgba(20,50,90,.35))}
+#arrowSvg path{fill:var(--blue);stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+#arrowDist{margin-top:6px;display:inline-block;background:rgba(255,255,255,.85);color:var(--blue-deep);font-weight:700;font-size:15px;border-radius:999px;padding:5px 14px;font-variant-numeric:tabular-nums}
+#turnHint{display:none;margin-top:8px;background:rgba(224,90,90,.92);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:6px 16px}
+#arBanner{position:absolute;top:112px;left:50%;transform:translateX(-50%);max-width:88vw;background:rgba(230,162,60,.94);color:#fff;font-size:12.5px;line-height:1.6;border-radius:12px;padding:8px 14px;z-index:11;display:none;text-align:center}
+#arBanner.show{display:block}
+#arCard{position:absolute;left:12px;right:12px;bottom:74px;border-radius:16px;padding:14px 16px;z-index:10}
+#arMain{font-size:16.5px;font-weight:700;line-height:1.5}
+#arSub{font-size:12px;color:var(--ink2);margin-top:5px;font-variant-numeric:tabular-nums}
+#arDemoRow{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;z-index:10}
+#arDemoRow .chip{background:rgba(255,255,255,.85);border:none;color:var(--blue-deep);font-weight:600;padding:9px 16px;box-shadow:0 4px 14px rgba(20,50,90,.18)}
+/* ---------- 底栏 ---------- */
+#bottombar{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+#bottombar .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink2);cursor:pointer;font-size:10.5px;user-select:none}
+#bottombar .nav-item .ic{transition:transform .15s}
+#bottombar .nav-item.on{color:var(--blue-deep);font-weight:600}
+#bottombar .nav-item.on .ic{transform:translateY(-1px)}
+/* ---------- 列表行 ---------- */
+.list-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.list-row:last-child{border-bottom:none}
+.list-row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:10.5px;color:var(--blue-deep);background:var(--blue-soft);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;color:var(--ink2);cursor:pointer;flex:0 0 auto;font-family:inherit}
+.mini-btn:active{background:var(--blue-soft)}
+.mini-btn.warn{color:var(--danger);border-color:#f3d2d2}
+.stat-row{display:flex;gap:10px;margin-bottom:12px}
+.stat{flex:1;background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:12px;padding:10px;text-align:center}
+.stat b{font-size:18px;color:var(--blue-deep);display:block}
+.stat span{font-size:11px;color:var(--ink2)}
+.gps-line{font-size:12.5px;color:var(--ink2);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.coords{font-family:Consolas,monospace;font-size:13px;color:var(--blue-deep);background:var(--blue-soft);border-radius:8px;padding:8px 10px;margin-bottom:12px;text-align:center}
+/* ---------- 弹窗/提示 ---------- */
+#mask{position:fixed;inset:0;background:rgba(15,35,60,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:80;display:none;align-items:center;justify-content:center;padding:24px}
+#mask.show{display:flex}
+#modalBox{width:min(92vw,400px);border-radius:18px;padding:20px;background:rgba(255,255,255,.92)}
+#modalTitle{font-size:16px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+#modalTitle .ic{color:var(--blue)}
+#modalBody{font-size:13.5px;line-height:1.7;color:var(--ink)}
+#modalActions{display:flex;gap:10px;margin-top:16px}
+#modalActions .btn,#modalActions .btn-ghost{flex:1}
+.arrive-ic{width:56px;height:56px;border-radius:50%;background:var(--blue-soft);color:var(--blue-deep);display:flex;align-items:center;justify-content:center;margin:2px auto 10px}
+#toast{position:fixed;top:58px;left:50%;transform:translate(-50%,-12px);background:rgba(34,49,63,.92);color:#fff;font-size:13px;border-radius:14px;padding:9px 16px;z-index:90;opacity:0;pointer-events:none;transition:all .25s;max-width:88vw;text-align:center;line-height:1.45}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- 路线规划 / 步骤 ---------- */
+.pick-list{max-height:36vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.pick-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.pick-item:last-child{border-bottom:none}
+.pick-item.on{background:var(--blue-soft);color:var(--blue-deep);font-weight:600}
+.pick-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.steps-sum{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
+.steps-sum b{color:var(--blue-deep);font-size:15px}
+.steps-list{max-height:46vh;overflow-y:auto}
+.step-row{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.step-row:last-child{border-bottom:none}
+.step-ic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue-deep);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.step-ic.tn{background:#fff3e0;color:#e07b18}
+.step-main{font-size:13px;line-height:1.5}
+.step-turn{color:#e07b18;font-weight:700}
+.step-sub{font-size:11.5px;color:var(--ink2);margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo" id="brandLogo"></div>
+      <div>
+        <div class="t1">鹤职院 AR 校园导航</div>
+        <div class="t2">鹤壁职业技术学院 · 校园地图与路线规划</div>
+      </div>
+    </div>
+    <span class="badge" id="demoBadge">演示数据·待校准</span>
+  </header>
+
+  <!-- 首页 -->
+  <section class="view active" data-view="home">
+    <div id="lanBar" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#dbeafc;border:1px solid #b6d4f5;font-size:13px;color:#2b6cb0">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="flex:1;min-width:0">
+          <b>手机网页版</b>：手机连同一 WiFi，浏览器打开
+          <span id="lanUrl" style="user-select:all;word-break:break-all"></span>
+        </div>
+        <button class="btn btn-ghost" id="lanCopy" style="flex:0 0 auto;padding:6px 10px;font-size:12px"></button>
+        <button class="btn btn-ghost" id="lanClose" style="flex:0 0 auto;padding:6px 10px;font-size:12px"></button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span id="searchIc"></span>
+      <input class="ipt" id="searchInput" placeholder="搜索目的地：图书馆 / 食堂 / 教学楼…">
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+      <span style="font-size:12.5px;color:var(--ink2);flex:0 0 auto">出发点</span>
+      <select class="sel" id="originSelect" style="flex:1;min-width:0"></select>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn" id="btnGoNav" style="flex:1.3"></button>
+      <button class="btn btn-ghost" id="btnWpRoute"></button>
+    </div>
+    <div class="chips" id="chipRow"></div>
+    <div id="destList"></div>
+  </section>
+
+  <!-- 地图 -->
+  <section class="view" data-view="map" style="padding:0 0 62px">
+    <div id="mapWrap">
+      <canvas id="mapCanvas"></canvas>
+      <div class="zoom-col">
+        <button class="icon-btn" id="mapEdit" title="编辑点位（拖动/加点/连线）"></button>
+        <button class="icon-btn" id="mapFit" title="回到全图 / 路线全览"></button>
+        <button class="icon-btn" id="mapZoomIn" title="放大"></button>
+        <button class="icon-btn" id="mapZoomOut" title="缩小"></button>
+      </div>
+      <div class="zoom-col edit-col" id="editBar" style="display:none">
+        <button class="icon-btn" id="mapAddNode" title="连续添加路径点"></button>
+        <button class="icon-btn" id="mapAddBld" title="添加建筑/出入口"></button>
+        <button class="icon-btn" id="mapLinkNode" title="画路线（连线）"></button>
+        <button class="icon-btn" id="mapDrawLine" title="直线连线（点两点）"></button>
+        <button class="icon-btn" id="mapDrawFree" title="手绘划线（按住滑动）"></button>
+      </div>
+      <div id="mapInfo" class="glass">
+        <div id="mapTargetLine">未选择目的地</div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btnSteps" style="display:none">路线详情</button>
+          <button class="btn btn-ghost" id="btnClearRoute">清除路线</button>
+        </div>
+      </div>
+      <div id="mapSheet" class="glass">
+        <div class="sheet-head">
+          <div id="sheetName"></div>
+          <button class="icon-btn" id="btnSheetClose" style="width:30px;height:30px"></button>
+        </div>
+        <div id="sheetMeta"></div>
+        <div class="btn-row">
+          <button class="btn" id="btnSheetGo"></button>
+        </div>
+        <div class="btn-row" id="sheetEditRow" style="display:none;margin-top:8px">
+          <button class="btn btn-ghost" id="btnSheetPos"></button>
+          <button class="btn btn-ghost" id="btnSheetEdit"></button>
+          <button class="btn btn-danger" id="btnSheetDel"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 采点 -->
+  <section class="view" data-view="capture">
+    <div class="card">
+      <div class="card-t"><span id="capIc"></span>现场采点</div>
+      <div class="gps-line" id="gpsStatus">定位：未开启</div>
+      <div class="coords" id="capCoords">— , —</div>
+      <div class="form-row"><input class="ipt" id="capName" placeholder="点位名称，如：图书馆正门"></div>
+      <div class="form-row2">
+        <select class="sel" id="capType">
+          <option value="building">建筑</option>
+          <option value="entry">出入口</option>
+          <option value="path">路径点（路口）</option>
+        </select>
+        <select class="sel" id="capCat"></select>
+      </div>
+      <button class="btn" id="btnSavePoint"></button>
+      <div class="tip">提示：走到目标位置再点「保存」，GPS 精度一般为 5–15 米，建议在空旷处采点。新点位还需在「数据 → 连线管理」中接入路网才能参与导航。</div>
+    </div>
+    <div class="card">
+      <div class="card-t"><span id="capListIc"></span>全部点位 <span class="tag" id="capCount">0</span></div>
+      <div id="capList"></div>
+    </div>
+  </section>
+
+  <!-- 数据 -->
+  <section class="view" data-view="data">
+    <div class="tip" id="verLine" style="text-align:center;padding:2px 0 10px;font-size:12px"></div>
+    <div class="card">
+      <div class="card-t"><span id="dataIc"></span>数据管理</div>
+      <div class="stat-row">
+        <div class="stat"><b id="statNodes">0</b><span>目的地</span></div>
+        <div class="stat"><b id="statPaths">0</b><span>路口节点</span></div>
+        <div class="stat"><b id="statEdges">0</b><span>路网连线</span></div>
+      </div>
+      <div class="btn-row" style="flex-wrap:wrap">
+        <button class="btn btn-ghost" id="btnExportJSON"></button>
+        <button class="btn btn-ghost" id="btnExportCSV"></button>
+        <button class="btn btn-ghost" id="btnImportJSON"></button>
+        <button class="btn btn-ghost" id="btnImportCSV"></button>
+        <button class="btn btn-danger" id="btnRestore"></button>
+        <button class="btn btn-ghost" id="btnBackup" style="display:none"></button>
+      </div>
+      <input type="file" id="fileJSON" accept=".json,application/json" hidden>
+      <input type="file" id="fileCSV" accept=".csv,text/csv" hidden>
+      <div class="tip" id="dataTip">JSON 包含点位+连线，适合完整备份与迁移；CSV（Excel 兼容，含 BOM）仅含点位，导入后需重新连线。修改会自动保存到本机浏览器（localStorage）。</div>
+    </div>
+    <div class="card" id="cardTracks">
+      <div class="card-t"><span id="trackIc"></span>步行记录 <span class="tag" id="trackCount">0</span></div>
+      <div id="trackList"></div>
+      <div class="tip">本版已移除定位与 AR 导航，步行轨迹记录停用；历史记录仅保存在本机。</div>
+    </div>
+    <div class="card" id="cardEdges">
+      <div class="card-t"><span id="edgeIc"></span>连线管理</div>
+      <div class="form-row2">
+        <select class="sel" id="edgeA"></select>
+        <select class="sel" id="edgeB"></select>
+      </div>
+      <button class="btn btn-ghost" id="btnAddEdge"></button>
+      <div id="edgeList" style="margin-top:10px"></div>
+    </div>
+    <div class="card" id="cardNodes">
+      <div class="card-t"><span id="nodeIc"></span>点位管理</div>
+      <div id="nodeList"></div>
+    </div>
+  </section>
+
+  <!-- 底部导航 -->
+  <nav id="bottombar">
+    <div class="nav-item on" data-nav="home"><span class="nav-ic" data-ic="home"></span>首页</div>
+    <div class="nav-item" data-nav="map"><span class="nav-ic" data-ic="map"></span>地图</div>
+    <div class="nav-item" data-nav="data"><span class="nav-ic" data-ic="database"></span>数据</div>
+  </nav>
+</div>
+
+<!-- 弹窗 -->
+<div id="mask">
+  <div id="modalBox" class="glass">
+    <div id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <div id="modalActions"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= 基础工具 ================= */
+var el = function(id){ return document.getElementById(id); };
+var dpr = window.devicePixelRatio || 1;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+/* Lucide 线条图标（内联，零依赖） */
+var ICONS = {
+  'home':'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  'map':'<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/>',
+  'compass':'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88"/>',
+  'camera':'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  'map-pin':'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  'search':'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  'database':'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  'chevron-right':'<path d="m9 18 6-6-6-6"/>',
+  'arrow-left':'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  'x':'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'trash-2':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.108a.5.5 0 0 0 .623.622l4.108-1.321a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  'download':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  'upload':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  'refresh-cw':'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  'info':'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  'flag':'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  'route':'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  'locate':'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/>',
+  'book-open':'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  'utensils':'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  'trophy':'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  'door-open':'<path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4.144-1.036A1 1 0 0 1 13 4.562Z"/>',
+  'landmark':'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+  'link':'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  'minus':'<path d="M5 12h14"/>',
+  'line-seg':'<circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/><path d="m6.2 17.8 11.6-11.6"/>',
+  'maximize':'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>'
+};
+function icon(name, size){
+  size = size || 20;
+  return '<svg class="ic" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS['map-pin'])+'</svg>';
+}
+/* 静态占位图标 */
+(function initStaticIcons(){
+  el('brandLogo').innerHTML = '<img src="icons/icon-192.png" alt="鹤职院AR校园导航">';
+  el('mapZoomIn').innerHTML=icon('plus',18);
+  el('capIc').innerHTML = icon('map-pin',17);
+  el('capListIc').innerHTML = icon('route',17);
+  el('trackIc').innerHTML = icon('route',17);
+  el('dataIc').innerHTML = icon('database',17);
+  el('edgeIc').innerHTML = icon('link',17);
+  el('nodeIc').innerHTML = icon('map-pin',17);
+  el('btnSheetClose').innerHTML = icon('x',16);
+  var navIcs = document.querySelectorAll('.nav-ic');
+  for(var i=0;i<navIcs.length;i++){ navIcs[i].innerHTML = icon(navIcs[i].dataset.ic,21); }
+})();
+
+/* ================= 分类与演示数据 ================= */
+var CATS = {
+  teach:{label:'教学', ic:'book-open'},
+  life:{label:'生活', ic:'utensils'},
+  sport:{label:'运动', ic:'trophy'},
+  entry:{label:'出入口', ic:'door-open'},
+  admin:{label:'行政', ic:'landmark'},
+  other:{label:'其他', ic:'map-pin'}
+};
+var TYPE_LABEL = {building:'建筑', entry:'出入口', path:'路径点'};
+
+/* 校园底图：官方规划图无文字版 campus-map.jpg（1465x1279，北朝上）；点位 ux/uy 为底图百分比坐标，GPS 经纬度由中心锚点换算 */
+var MAP_W_M=1031, MAP_H_M=910;
+var SEED = {
+  center:{lat:35.7117, lng:114.2804},
+  items:[
+    {id:'gS', name:'朝歌门（南门·主门）', type:'entry', cat:'entry', ux:0.27, uy:0.95, desc:'主校门·朝歌路'},
+    {id:'dCG', name:'朝歌门广场', type:'building', cat:'other', ux:0.27, uy:0.92, desc:'南门前广场'},
+    {id:'dZX', name:'知行广场', type:'building', cat:'other', ux:0.25, uy:0.74, desc:'中心广场'},
+    {id:'dZQ', name:'自强广场', type:'building', cat:'other', ux:0.26, uy:0.23},
+    {id:'dCX', name:'诚信广场', type:'building', cat:'other', ux:0.39, uy:0.60},
+    {id:'dQH', name:'栖鹤广场', type:'building', cat:'other', ux:0.26, uy:0.51, desc:'知行大道旁'},
+    {id:'bTS', name:'图书馆', type:'building', cat:'teach', ux:0.34, uy:0.85, desc:'自习 · 借阅'},
+    {id:'tX1', name:'拓新教学实训楼1号楼', type:'building', cat:'teach', ux:0.08, uy:0.20},
+    {id:'tX2', name:'拓新教学实训楼2号楼', type:'building', cat:'teach', ux:0.08, uy:0.15},
+    {id:'tX3', name:'拓新教学实训楼3号楼', type:'building', cat:'teach', ux:0.08, uy:0.09},
+    {id:'tZ1', name:'自强教学楼1号楼', type:'building', cat:'teach', ux:0.25, uy:0.15},
+    {id:'tZ2', name:'自强教学楼2号楼', type:'building', cat:'teach', ux:0.25, uy:0.09},
+    {id:'tL1', name:'力行教学实训楼1号楼', type:'building', cat:'teach', ux:0.08, uy:0.40},
+    {id:'tL2', name:'力行教学实训楼2号楼', type:'building', cat:'teach', ux:0.08, uy:0.34},
+    {id:'tL3', name:'力行教学实训楼3号楼', type:'building', cat:'teach', ux:0.08, uy:0.29},
+    {id:'tSR', name:'樱花园小操场', type:'building', cat:'sport', ux:0.42, uy:0.35, desc:'田径操场 · 晨练'},
+    {id:'tLD', name:'樱花园篮球场', type:'building', cat:'sport', ux:0.38, uy:0.41},
+    {id:'tC1', name:'诚信教学实训楼1号楼', type:'building', cat:'teach', ux:0.39, uy:0.74},
+    {id:'tC2', name:'诚信教学实训楼2号楼', type:'building', cat:'teach', ux:0.39, uy:0.69},
+    {id:'tC3', name:'诚信教学实训楼3号楼', type:'building', cat:'teach', ux:0.39, uy:0.65},
+    {id:'tC4', name:'诚信教学实训楼4号楼', type:'building', cat:'teach', ux:0.39, uy:0.60},
+    {id:'tC5', name:'诚信教学实训楼5号楼', type:'building', cat:'teach', ux:0.39, uy:0.55},
+    {id:'tC6', name:'诚信教学实训楼6号楼', type:'building', cat:'teach', ux:0.39, uy:0.50},
+    {id:'yG1', name:'樱花园公寓1号楼', type:'building', cat:'life', ux:0.34, uy:0.19},
+    {id:'yG2', name:'樱花园公寓2号楼', type:'building', cat:'life', ux:0.34, uy:0.15},
+    {id:'yG3', name:'樱花园公寓3号楼', type:'building', cat:'life', ux:0.34, uy:0.10},
+    {id:'yC1', name:'樱花园餐厅', type:'building', cat:'life', ux:0.42, uy:0.13},
+    {id:'yF1', name:'樱花园后勤综合服务楼', type:'building', cat:'life', ux:0.40, uy:0.22},
+    {id:'hG1', name:'海棠园公寓1号楼', type:'building', cat:'life', ux:0.09, uy:0.75},
+    {id:'hG2', name:'海棠园公寓2号楼', type:'building', cat:'life', ux:0.09, uy:0.70},
+    {id:'hG3', name:'海棠园公寓3号楼', type:'building', cat:'life', ux:0.09, uy:0.65},
+    {id:'hG4', name:'海棠园公寓4号楼', type:'building', cat:'life', ux:0.09, uy:0.60},
+    {id:'hG5', name:'海棠园公寓5号楼', type:'building', cat:'life', ux:0.09, uy:0.55},
+    {id:'hC1', name:'海棠园餐厅', type:'building', cat:'life', ux:0.08, uy:0.49},
+    /* —— 路网骨架路径点（按底图道路布设，导航严格沿此走）—— */
+/* —— 路网骨架路径点（按规划图一级道路布设，导航严格沿此走）—— */
+    {id:'p1',  name:'北环路·西纵北口', type:'path', cat:'other', ux:0.14, uy:0.06},
+    {id:'p2',  name:'北环路·东纵北口', type:'path', cat:'other', ux:0.46, uy:0.06},
+    {id:'p3',  name:'北环路·东纵南口', type:'path', cat:'other', ux:0.46, uy:0.22},
+    {id:'p4',  name:'北环路·西纵南口', type:'path', cat:'other', ux:0.14, uy:0.22},
+    {id:'p5',  name:'西纵主路·北横路口', type:'path', cat:'other', ux:0.14, uy:0.38},
+    {id:'p6',  name:'西纵主路·环南路口', type:'path', cat:'other', ux:0.14, uy:0.46},
+    {id:'p7',  name:'西纵主路·南横路口', type:'path', cat:'other', ux:0.14, uy:0.80},
+    {id:'p8',  name:'东纵主路·北横路口', type:'path', cat:'other', ux:0.46, uy:0.38},
+    {id:'p9',  name:'东纵主路·南横路口', type:'path', cat:'other', ux:0.46, uy:0.80},
+    {id:'p10', name:'南横主路·中轴路口', type:'path', cat:'other', ux:0.27, uy:0.80},
+    {id:'p11', name:'西南环·西北角', type:'path', cat:'other', ux:0.05, uy:0.46},
+    {id:'p12', name:'西南环·西南角', type:'path', cat:'other', ux:0.05, uy:0.80},
+    {id:'p13', name:'北环路·公寓西口', type:'path', cat:'other', ux:0.30, uy:0.06},
+    {id:'p14', name:'北环路·公寓南口', type:'path', cat:'other', ux:0.30, uy:0.22},
+    {id:'p15', name:'自强2号楼门前', type:'path', cat:'other', ux:0.25, uy:0.06},
+    {id:'p16', name:'拓新3号楼门前', type:'path', cat:'other', ux:0.14, uy:0.09},
+    {id:'p17', name:'拓新2号楼门前', type:'path', cat:'other', ux:0.14, uy:0.15},
+    {id:'p18', name:'拓新1号楼门前', type:'path', cat:'other', ux:0.14, uy:0.20},
+    {id:'p19', name:'力行3号楼门前', type:'path', cat:'other', ux:0.14, uy:0.29},
+    {id:'p20', name:'力行2号楼门前', type:'path', cat:'other', ux:0.14, uy:0.34},
+    {id:'p21', name:'海棠园5号楼门前', type:'path', cat:'other', ux:0.14, uy:0.55},
+    {id:'p22', name:'海棠园4号楼门前', type:'path', cat:'other', ux:0.14, uy:0.60},
+    {id:'p23', name:'海棠园3号楼门前', type:'path', cat:'other', ux:0.14, uy:0.65},
+    {id:'p24', name:'海棠园2号楼门前', type:'path', cat:'other', ux:0.14, uy:0.70},
+    {id:'p25', name:'海棠园1号楼门前', type:'path', cat:'other', ux:0.14, uy:0.75},
+    {id:'p26', name:'樱花园3号楼门前', type:'path', cat:'other', ux:0.30, uy:0.10},
+    {id:'p27', name:'樱花园2号楼门前', type:'path', cat:'other', ux:0.30, uy:0.15},
+    {id:'p28', name:'樱花园1号楼门前', type:'path', cat:'other', ux:0.30, uy:0.19},
+    {id:'p29', name:'后勤服务楼门前', type:'path', cat:'other', ux:0.40, uy:0.22},
+    {id:'p30', name:'樱花园餐厅门前', type:'path', cat:'other', ux:0.46, uy:0.13},
+    {id:'p31', name:'诚信6号楼门前', type:'path', cat:'other', ux:0.46, uy:0.50},
+    {id:'p32', name:'诚信5号楼门前', type:'path', cat:'other', ux:0.46, uy:0.55},
+    {id:'p33', name:'诚信4号楼门前', type:'path', cat:'other', ux:0.46, uy:0.60},
+    {id:'p34', name:'诚信3号楼门前', type:'path', cat:'other', ux:0.46, uy:0.65},
+    {id:'p35', name:'诚信2号楼门前', type:'path', cat:'other', ux:0.46, uy:0.69},
+    {id:'p36', name:'诚信1号楼门前', type:'path', cat:'other', ux:0.46, uy:0.74},
+    {id:'p37', name:'篮球场入口', type:'path', cat:'other', ux:0.38, uy:0.38},
+    {id:'p38', name:'樱花园操场入口', type:'path', cat:'other', ux:0.42, uy:0.38},
+    {id:'p39', name:'图书馆门前', type:'path', cat:'other', ux:0.34, uy:0.80},
+    {id:'p40', name:'海棠园餐厅门前', type:'path', cat:'other', ux:0.08, uy:0.46},
+  ],
+  edges:[
+    /* 北环路北段（y=6%，自强/公寓楼北侧） */
+    ['p1','p15'],['p15','p13'],['p13','p2'],
+    /* 公寓西侧路（x=30%，樱花园公寓门前） */
+    ['p13','p26'],['p26','p27'],['p27','p28'],['p28','p14'],
+    /* 北环路南段 / 核心横路（y=22%，自强广场前、后勤楼北侧） */
+    ['p4','dZQ'],['dZQ','p14'],['p14','p29'],['p29','p3'],
+    /* 东纵主路（x=46%，餐厅/诚信楼列东侧） */
+    ['p2','p30'],['p30','p3'],['p3','p8'],['p8','p31'],['p31','p32'],['p32','p33'],['p33','p34'],['p34','p35'],['p35','p36'],['p36','p9'],
+    /* 西纵主路（x=14%，拓新/力行/海棠园楼群东侧） */
+    ['p1','p16'],['p16','p17'],['p17','p18'],['p18','p4'],['p4','p19'],['p19','p20'],['p20','p5'],['p5','p6'],['p6','p21'],['p21','p22'],['p22','p23'],['p23','p24'],['p24','p25'],['p25','p7'],
+    /* 北横主路（y=38%，力行南侧、湖畔、操场南） */
+    ['p5','p37'],['p37','p38'],['p38','p8'],
+    /* 南横主路（y=80%，知行广场南侧、图书馆北） */
+    ['p12','p7'],['p7','p10'],['p10','p39'],['p39','p9'],
+    /* 西南环路（围合海棠园公寓与餐厅） */
+    ['p6','p40'],['p40','p11'],['p11','p12'],
+    /* 中轴主路（自强广场→栖鹤→知行→朝歌门） */
+    ['dZQ','dQH'],['dQH','dZX'],['dZX','p10'],['p10','dCG'],['dCG','gS'],
+    /* —— 楼宇/场地接入边（每点接入最近道路） —— */
+    ['tX3','p16'],['tX2','p17'],['tX1','p18'],
+    ['tL3','p19'],['tL2','p20'],['tL1','p5'],
+    ['hG5','p21'],['hG4','p22'],['hG3','p23'],['hG2','p24'],['hG1','p25'],
+    ['hC1','p40'],['tZ2','p15'],['tZ1','dZQ'],
+    ['yG3','p26'],['yG2','p27'],['yG1','p28'],
+    ['yF1','p29'],['yC1','p30'],
+    ['tC6','p31'],['tC5','p32'],['tC4','p33'],['tC3','p34'],['tC2','p35'],['tC1','p36'],['dCX','p33'],
+    ['bTS','p39'],['tSR','p38'],['tLD','p37']
+  ]
+};
+
+/* ================= 全局状态 ================= */
+var KEY = 'hbvtc-arnav-data-v1';
+var TRACK_KEY = 'hbvtc-walk-tracks-v1';
+var ORIGIN_KEY = 'hbvtc-origin-mode';
+var CONSENT_KEY = 'hbvtc-loc-consent';
+var S = {
+  data:null,
+  view:'home',
+  catFilter:'all',
+  pos:null, gpsWatch:null, gpsErr:null,
+  simOn:false, simPos:null,
+  heading:0, hasSensor:false, absOri:false,
+  route:null, target:null, routeIdx:0, arrivedShown:false, routeStartTs:0,
+  stops:[], toastStops:{}, wpDraft:null,
+  track:null, tracks:[], viewTrack:null, originId:'',
+  stream:null, fitPending:false, _dc:null
+};
+var M = {scale:1, ox:0, oy:0, hit:{}, fitOnce:false, geo:null, w:0, h:0, fitScale:1, minS:0.05, maxS:5, padTop:46, padBottom:126, editOn:false, sheetId:null};
+var ARRIVE_R = 15;
+var APP_VER = 20;
+var USER_MODE = true; /* true=用户版：关闭编辑与数据管理入口；false=开发者版 */
+var mapImg = new Image();
+mapImg.src = 'campus-map.jpg';
+
+/* ================= 几何计算 ================= */
+function rad(d){ return d*Math.PI/180; }
+function dist(a,b){
+  var dLat=rad(b.lat-a.lat), dLng=rad(b.lng-a.lng);
+  var s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*6371000*Math.asin(Math.min(1,Math.sqrt(s)));
+}
+function bearing(a,b){
+  var f1=rad(a.lat), f2=rad(b.lat), dl=rad(b.lng-a.lng);
+  var x=Math.sin(dl)*Math.cos(f2);
+  var y=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return (Math.atan2(x,y)*180/Math.PI+360)%360;
+}
+function angDiff(a,b){ return ((a-b)%360+540)%360-180; }
+function fmtDist(m){ if(!isFinite(m)) return '—'; return m<1000 ? Math.round(m)+' m' : (m/1000).toFixed(1)+' km'; }
+function fmtMin(m){ return Math.max(1, Math.round(m/75)); }
+
+/* ================= 数据存储 ================= */
+function buildSeed(){
+  var C=SEED.center, kx=111320*Math.cos(rad(C.lat));
+  var nodes=SEED.items.map(function(it){
+    var dx=(it.ux-0.5)*MAP_W_M, dy=(it.uy-0.5)*MAP_H_M;
+    return {
+      id:it.id, name:it.name, type:it.type, category:it.cat,
+      lat:+(C.lat-dy/111320).toFixed(6),
+      lng:+(C.lng+dx/kx).toFixed(6),
+      desc:it.desc||''
+    };
+  });
+  return {
+    version:3,
+    meta:{demo:true, seedVer:15, note:'34个目的地 + 40个路口节点 + 79段路网，首次打开即恢复完整步行路网'},
+    nodes:nodes,
+    edges:SEED.edges.map(function(e){ return e.slice(); }),
+    updatedAt:new Date().toISOString()
+  };
+}
+function loadData(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d && d.nodes && d.edges && d.nodes.length){
+        /* 旧版演示数据自动升级到新地图；用户自采数据（demo=false）保留不动 */
+        if(d.meta && (d.meta.seedVer||0)<15){
+          try{ localStorage.setItem('hbvtc-arnav-backup', raw); }catch(e2){}
+          S.data=buildSeed(); save();
+          if(typeof toast==='function') toast('已升级至新版路网结构，旧数据已备份');
+          return;
+        }
+        S.data=d; return;
+      }
+    }
+  }catch(e){}
+  S.data=buildSeed();
+  save();
+}
+function save(){
+  S.data.updatedAt=new Date().toISOString();
+  try{ localStorage.setItem(KEY, JSON.stringify(S.data)); }catch(e){}
+}
+function computeGeo(){
+  /* 世界坐标零点固定为底图中心（SEED.center），保证底图与点位渲染严格对齐；
+     点位按 SEED.center 换算，不随点位增删漂移 */
+  M.geo={ lat0:SEED.center.lat, lng0:SEED.center.lng, midLat:SEED.center.lat };
+}
+function nodeUxy(n){
+  var w=worldXY(n.lat, n.lng);
+  return { ux:w[0]/MAP_W_M+0.5, uy:w[1]/MAP_H_M+0.5 };
+}
+function nodeById(id){ return S.data.nodes.find(function(n){ return n.id===id; }); }
+function nearestNodeId(p){
+  var best=null, bd=Infinity;
+  S.data.nodes.forEach(function(n){ var d=dist(p,n); if(d<bd){ bd=d; best=n.id; } });
+  return best;
+}
+function defaultOriginId(){
+  var g=null;
+  for(var i=0;i<S.data.nodes.length;i++){ if(S.data.nodes[i].type==='entry'){ g=S.data.nodes[i]; break; } }
+  return g ? g.id : S.data.nodes[0].id;
+}
+function shortestPath(a,b){
+  var ids=S.data.nodes.map(function(n){ return n.id; });
+  var idx={}; ids.forEach(function(id,i){ idx[id]=i; });
+  if(idx[a]==null || idx[b]==null) return null;
+  var n=ids.length;
+  var adj=[]; for(var i2=0;i2<n;i2++) adj.push([]);
+  S.data.edges.forEach(function(e){
+    var u=idx[e[0]], v=idx[e[1]];
+    if(u==null||v==null) return;
+    var A=S.data.nodes[u], B=S.data.nodes[v];
+    var d=dist(A,B);
+    adj[u].push([v,d]); adj[v].push([u,d]);
+  });
+  var D=[], prev=[], done=[];
+  for(var i3=0;i3<n;i3++){ D.push(Infinity); prev.push(-1); done.push(false); }
+  D[idx[a]]=0;
+  for(var it=0; it<n; it++){
+    var u=-1, best=Infinity;
+    for(var i4=0;i4<n;i4++) if(!done[i4] && D[i4]<best){ best=D[i4]; u=i4; }
+    if(u<0) break;
+    done[u]=true;
+    if(u===idx[b]) break;
+    for(var k=0;k<adj[u].length;k++){
+      var v2=adj[u][k][0], w=adj[u][k][1];
+      if(D[u]+w<D[v2]){ D[v2]=D[u]+w; prev[v2]=u; }
+    }
+  }
+  if(D[idx[b]]===Infinity) return null;
+  var path=[]; var cur=idx[b];
+  while(cur!==-1){ path.unshift(ids[cur]); if(cur===idx[a]) break; cur=prev[cur]; }
+  return path[0]===a ? path : null;
+}
+function routeTotal(){
+  if(!S.route) return 0;
+  var s=0;
+  for(var i=0;i<S.route.length-1;i++){ s+=dist(nodeById(S.route[i]), nodeById(S.route[i+1])); }
+  return s;
+}
+function routeRemain(p){
+  var r=S.route; if(!r) return 0;
+  var next=Math.min(S.routeIdx+1, r.length-1);
+  var sum = p ? dist(p, nodeById(r[next])) : 0;
+  for(var i=next;i<r.length-1;i++) sum+=dist(nodeById(r[i]), nodeById(r[i+1]));
+  return sum;
+}
+
+/* ================= 定位与位置 ================= */
+function effPos(){
+  if(S.pos && Date.now()-S.pos.ts<60000) return S.pos;
+  if(S.simOn && S.simPos) return S.simPos;
+  return null;
+}
+function startGps(){
+  if(!('geolocation' in navigator)){ S.gpsErr='此浏览器不支持定位'; updateCapGPS(); return; }
+  if(S.gpsWatch!=null) return;
+  S.gpsWatch = navigator.geolocation.watchPosition(
+    function(p){ S.pos={lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy||10, ts:Date.now()}; S.gpsErr=null; updateCapGPS();
+      if(S.view==='ar' && S.route && !S.track) startTrack(true);
+      addTrackPoint(S.pos);
+    },
+    function(err){ S.gpsErr = err.code===1?'定位权限被拒绝':(err.code===2?'暂时无法获取位置':'定位超时'); updateCapGPS(); },
+    {enableHighAccuracy:true, maximumAge:3000, timeout:12000}
+  );
+  updateCapGPS();
+}
+function advanceSim(meters){
+  if(!S.route || !S.route.length) return;
+  if(!S.simPos){
+    var n0=nodeById(S.route[Math.min(S.routeIdx,S.route.length-1)]) || nodeById(S.route[0]);
+    S.simPos={lat:n0.lat, lng:n0.lng};
+  }
+  var remain=meters, guard=0;
+  while(remain>0.01 && S.routeIdx<S.route.length-1 && guard++<500){
+    var b=nodeById(S.route[S.routeIdx+1]);
+    var d=dist(S.simPos,b);
+    if(d<=remain){ S.simPos={lat:b.lat, lng:b.lng}; remain-=d; S.routeIdx=Math.min(S.routeIdx+1, S.route.length-1); checkStopPassed(S.route[S.routeIdx]); }
+    else{
+      var f=remain/d;
+      S.simPos={lat:S.simPos.lat+(b.lat-S.simPos.lat)*f, lng:S.simPos.lng+(b.lng-S.simPos.lng)*f};
+      remain=0;
+    }
+  }
+  updateAR();
+}
+
+/* ================= 视图切换 ================= */
+function showView(v){
+  S.view=v;
+  document.body.classList.toggle('ar-on', v==='ar');
+  var sections=document.querySelectorAll('[data-view]');
+  for(var i=0;i<sections.length;i++) sections[i].classList.toggle('active', sections[i].dataset.view===v);
+  var navs=document.querySelectorAll('#bottombar .nav-item');
+  for(var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].dataset.nav===v);
+  if(v==='map'){
+    mapMetrics();
+    if(!M.fitOnce){ fitMap(); M.fitOnce=true; }
+    if(S.fitPending && S.route && S.route.length>1){ fitRoute(); }
+    else if(!RENDER.anim) requestRender();
+    S.fitPending=false;
+    updateMapInfo();
+  }
+  if(v==='capture'){ renderCap(); }
+  if(v==='data'){ renderData(); }
+}
+
+/* ================= 首页 ================= */
+function renderChips(){
+  var chips=[{k:'all',label:'全部'}];
+  Object.keys(CATS).forEach(function(k){ chips.push({k:k,label:CATS[k].label}); });
+  var html='';
+  chips.forEach(function(c){ html+='<div class="chip'+(S.catFilter===c.k?' on':'')+'" data-cat="'+c.k+'">'+c.label+'</div>'; });
+  el('chipRow').innerHTML=html;
+}
+function originDistMap(){
+  var o=resolveOriginId();
+  var key=o+'|'+S.data.nodes.length+'|'+S.data.edges.length+'|'+(S.data.updatedAt||'');
+  if(S._dc && S._dc.key===key) return S._dc.map;
+  var map={};
+  S.data.nodes.forEach(function(n){
+    if(n.type==='path') return;
+    if(n.id===o){ map[n.id]=0; return; }
+    var p=shortestPath(o,n.id);
+    if(p){ var ds=0; for(var i=0;i<p.length-1;i++) ds+=dist(nodeById(p[i]),nodeById(p[i+1])); map[n.id]=ds; }
+  });
+  S._dc={key:key, map:map};
+  return map;
+}
+function renderHome(){
+  var q=(el('searchInput').value||'').trim().toLowerCase();
+  var cat=S.catFilter;
+  var list=S.data.nodes.filter(function(n){ return n.type!=='path'; })
+    .filter(function(n){ return cat==='all'||n.category===cat; })
+    .filter(function(n){ return !q||n.name.toLowerCase().indexOf(q)>=0||(n.desc||'').toLowerCase().indexOf(q)>=0; });
+  var dm=originDistMap(), oId=resolveOriginId();
+  if(!q){ list=list.slice().sort(function(a,b){ var da=dm[a.id]==null?1e9:dm[a.id], db=dm[b.id]==null?1e9:dm[b.id]; return da-db; }); }
+  var html=list.map(function(n){
+    var d=(n.id===oId)?'出发点':(dm[n.id]!=null?fmtDist(dm[n.id]):'');
+    return '<div class="dest-card" data-id="'+n.id+'">'
+      +'<div class="dest-ic" style="color:'+(CAT_COLOR[n.category]||CAT_COLOR.other)+'">'+icon(CATS[n.category]?CATS[n.category].ic:'map-pin',18)+'</div>'
+      +'<div class="dest-info"><div class="dest-name">'+esc(n.name)+'</div>'
+      +'<div class="dest-desc">'+esc(CATS[n.category]?CATS[n.category].label:'其他')+(n.desc?' · '+esc(n.desc):'')+'</div></div>'
+      +(d?'<div class="dest-dist">'+d+'</div>':'')
+      +icon('chevron-right',18)+'</div>';
+  }).join('');
+  el('destList').innerHTML = html || '<div class="empty">没有匹配的地点，试试其他关键词</div>';
+}
+function resolveOriginId(){
+  if(S.originId && nodeById(S.originId)) return S.originId;
+  var p=effPos();
+  return p ? nearestNodeId(p) : defaultOriginId();
+}
+function originName(){
+  if(S.originId && nodeById(S.originId)) return nodeById(S.originId).name;
+  var p=effPos();
+  if(p){ var nid=nearestNodeId(p); return '我的位置（'+nodeById(nid).name+' 附近）'; }
+  return nodeById(defaultOriginId()).name+'（默认）';
+}
+function setTarget(id){
+  var tgt=nodeById(id);
+  if(!tgt) return false;
+  var originId = resolveOriginId();
+  var path=shortestPath(originId, id);
+  if(!path){ toast('未找到可达路线：两点尚未连通'); return false; }
+  S.route=path; S.target=id; S.routeIdx=0; S.arrivedShown=false; S.routeStartTs=Date.now();
+  S.stops=[id]; S.toastStops={}; S.viewTrack=null; S.fitPending=true; S.wpDraft=null;
+  var total=routeTotal();
+  toast('路线已规划：'+nodeById(originId).name+' → '+tgt.name+' · 全程 '+fmtDist(total)+' · 约 '+fmtMin(total)+' 分钟');
+  updateMapInfo();
+  requestRender();
+  return true;
+}
+function clearRoute(){
+  S.route=null; S.target=null; S.arrivedShown=false;
+  S.stops=[]; S.toastStops={}; S.viewTrack=null; S.fitPending=false;
+  updateMapInfo();
+  requestRender();
+}
+function openNavDialog(){
+  var originSel=resolveOriginId();
+  var list=S.data.nodes.filter(function(n){ return n.type!=='path'; });
+  var o1='';
+  list.forEach(function(n){ o1+='<option value="'+n.id+'"'+(n.id===originSel?' selected':'')+'>'+esc(n.name)+'</option>'; });
+  var picked = S.target || '';
+  function rows(q){
+    q=(q||'').trim().toLowerCase();
+    var html='';
+    list.forEach(function(n){
+      if(q && n.name.toLowerCase().indexOf(q)<0 && (n.desc||'').toLowerCase().indexOf(q)<0) return;
+      html+='<div class="pick-item'+(n.id===picked?' on':'')+'" data-pick="'+n.id+'"><span class="pick-dot" style="background:'+(CAT_COLOR[n.category]||CAT_COLOR.other)+'"></span><span>'+esc(n.name)+'</span></div>';
+    });
+    return html||'<div class="empty">没有匹配的地点</div>';
+  }
+  showModal('路线规划',
+    '<div style="font-size:12.5px;color:var(--ink2);margin-bottom:4px">出发点</div>'+
+    '<div class="form-row"><select class="sel" id="navFrom">'+o1+'</select></div>'+
+    '<div style="font-size:12.5px;color:var(--ink2);margin:4px 0 4px">目的地：<span id="navPickName" style="color:var(--blue-deep);font-weight:600">'+(picked?esc(nodeById(picked).name):'未选择')+'</span></div>'+
+    '<input class="ipt" id="navSearch" placeholder="搜索目的地，如：图书馆 / 餐厅" autocomplete="off" style="margin-bottom:8px">'+
+    '<div class="pick-list" id="navList">'+rows('')+'</div>',
+    [
+      {label:'取消', cls:'btn-ghost'},
+      {label:'开始导航', cls:'btn', onClick:function(){
+        var from=el('navFrom').value, to=picked;
+        if(!from){ toast('请选择出发点'); return; }
+        if(!to){ toast('请选择目的地'); return; }
+        if(from===to){ toast('出发点和目的地相同，请重选'); return; }
+        S.originId=from;
+        try{ localStorage.setItem(ORIGIN_KEY, S.originId); }catch(e){}
+        S._dc=null;
+        fillOriginSelect();
+        if(setTarget(to)) showView('map');
+      }}
+    ]);
+  var nl=el('navList'), ns=el('navSearch');
+  ns.addEventListener('input',function(){ nl.innerHTML=rows(ns.value); });
+  nl.addEventListener('click',function(e){
+    var it=e.target.closest('.pick-item'); if(!it) return;
+    picked=it.dataset.pick;
+    var all=nl.querySelectorAll('.pick-item');
+    for(var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i]===it);
+    el('navPickName').textContent=nodeById(picked).name;
+  });
+}
+
+/* ================= 步行路线记录 ================= */
+function pad2(n){ n=String(n); return n.length<2 ? '0'+n : n; }
+function loadTracks(){
+  try{ S.tracks=JSON.parse(localStorage.getItem(TRACK_KEY))||[]; }catch(e){ S.tracks=[]; }
+}
+function saveTracks(){ try{ localStorage.setItem(TRACK_KEY, JSON.stringify(S.tracks)); }catch(e){} }
+function startTrack(silent){
+  if(S.track) return;
+  S.track={startTime:Date.now(), dist:0, points:[]};
+  updateTrackBtn();
+  if(!silent) toast('开始记录本次步行路线');
+}
+function addTrackPoint(p){
+  if(!S.track || !p) return;
+  var pts=S.track.points, last=pts[pts.length-1];
+  if(last){
+    var d=dist(last,p);
+    if(d<5) return;
+    S.track.dist+=d;
+    if(S.track.dist>30000){ finishTrack(true); toast('单次记录已达 30 km，已自动保存'); return; }
+  }
+  pts.push({lat:+p.lat.toFixed(6), lng:+p.lng.toFixed(6), ts:p.ts||Date.now()});
+  if(pts.length%20===0){ try{ localStorage.setItem('hbvtc-walk-live', JSON.stringify(S.track)); }catch(e){} }
+}
+function finishTrack(saveIt){
+  if(!S.track) return;
+  var t=S.track; S.track=null;
+  try{ localStorage.removeItem('hbvtc-walk-live'); }catch(e){}
+  if(saveIt!==false && t.points.length>=2 && t.dist>=10){
+    S.tracks.unshift({ id:'w'+t.startTime.toString(36), start:t.startTime, end:Date.now(),
+      dist:Math.round(t.dist), points:t.points });
+    if(S.tracks.length>50) S.tracks.length=50;
+    saveTracks();
+    toast('步行路线已保存：'+fmtDist(t.dist)+' · '+Math.max(1,Math.round((Date.now()-t.startTime)/60000))+' 分钟');
+  }
+  updateTrackBtn();
+  renderTracks();
+}
+function toggleTrack(){
+  if(S.track){ finishTrack(true); return; }
+  if(!S.pos){ toast('暂无真实定位，无法记录（演示位置不计入）'); return; }
+  startTrack(false);
+}
+function updateTrackBtn(){
+  var b=el('btnTrack'); if(!b) return;
+  b.textContent = S.track ? '停止记录' : '记录路线';
+  b.style.background = S.track ? 'rgba(230,162,60,.92)' : '';
+  b.style.color = S.track ? '#fff' : '';
+}
+function trackRowHTML(t,i){
+  var dt=new Date(t.start);
+  var when=(dt.getMonth()+1)+'月'+dt.getDate()+'日 '+pad2(dt.getHours())+':'+pad2(dt.getMinutes());
+  return '<div class="list-row"><span class="tag">步行</span>'
+    +'<span class="grow">'+when+' · '+fmtDist(t.dist)+' · '+t.points.length+' 点</span>'
+    +'<button class="mini-btn" data-act="view-track" data-i="'+i+'">回看</button>'
+    +'<button class="mini-btn warn" data-act="del-track" data-i="'+i+'">删除</button></div>';
+}
+function renderTracks(){
+  var c=el('trackCount'); if(c) c.textContent=S.tracks.length;
+  var l=el('trackList'); if(!l) return;
+  l.innerHTML=S.tracks.map(trackRowHTML).join('') || '<div class="empty">暂无步行记录：开始 AR 导航后会自动记录你的真实轨迹</div>';
+}
+function fillOriginSelect(){
+  var sel=el('originSelect'); if(!sel) return;
+  var opts='<option value="">默认出发点（'+esc(nodeById(defaultOriginId()).name)+'）</option>';
+  S.data.nodes.forEach(function(n){
+    if(n.type==='path') return;
+    opts+='<option value="'+n.id+'"'+(S.originId===n.id?' selected':'')+'>'+esc(n.name)+'</option>';
+  });
+  sel.innerHTML=opts;
+  if(S.originId) sel.value=S.originId;
+}
+function askLocationConsent(){
+  showModal('允许访问位置信息',
+    '<div style="text-align:center;margin-bottom:8px;color:var(--blue-deep)">'+icon('locate',34)+'</div>'
+    +'<div>本应用需要访问你的<b>位置信息</b>，用于：<br>'
+    +'· 自动把导航出发点设为你所在的位置<br>· AR 实景指引与到达提醒<br>· 记录你的步行路线<br>'
+    +'<span style="color:var(--ink2);font-size:12px">位置数据仅保存在本机，不会上传。</span></div>',
+    [
+      {label:'暂不允许', cls:'btn-ghost', onClick:function(){ try{localStorage.setItem(CONSENT_KEY,'n');}catch(e){} toast('稍后可在「采点」页或 AR 页随时开启定位'); }},
+      {label:'允许', cls:'btn', onClick:function(){ try{localStorage.setItem(CONSENT_KEY,'y');}catch(e){} startGps(); }}
+    ]);
+}
+
+/* ================= 途经点多站路线 ================= */
+var WP_MAX=6;
+function checkStopPassed(pid){
+  if(!pid || !S.stops || S.stops.length<2) return;
+  if(pid===S.target) return;
+  if(S.stops.indexOf(pid)<0) return;
+  if(S.toastStops[pid]) return;
+  S.toastStops[pid]=1;
+  toast('已到达途经点「'+nodeById(pid).name+'」，继续前往下一站');
+}
+function setRouteWaypoints(ids){
+  var originId = resolveOriginId();
+  var legs=[]; var cur=originId;
+  for(var i=0;i<ids.length;i++){
+    if(ids[i]===cur) continue;
+    var sp=shortestPath(cur, ids[i]);
+    if(!sp){ toast('无法到达「'+nodeById(ids[i]).name+'」：请在数据页补充连线'); return false; }
+    legs = legs.concat(legs.length ? sp.slice(1) : sp);
+    cur=ids[i];
+  }
+  if(!legs.length){ toast('请选择至少一个途经点'); return false; }
+  S.route=legs; S.target=ids[ids.length-1]; S.stops=ids.slice(); S.toastStops={}; S.viewTrack=null;
+  S.routeIdx=0; S.arrivedShown=false; S.routeStartTs=Date.now(); S.fitPending=true;
+  var total=routeTotal();
+  toast('多站路线已规划：起点 '+nodeById(originId).name+' · 共 '+ids.length+' 站 · 全程 '+fmtDist(total)+' · 约 '+fmtMin(total)+' 分钟');
+  updateMapInfo(); requestRender();
+  return true;
+}
+function wpRowHTML(sel){
+  var opts='<option value="">选择地点…</option>';
+  S.data.nodes.forEach(function(n){
+    if(n.type==='path') return;
+    opts+='<option value="'+n.id+'"'+(sel===n.id?' selected':'')+'>'+esc(n.name)+'</option>';
+  });
+  return '<div class="form-row2" data-wp><select class="sel" data-wp-sel>'+opts+'</select>'
+    +'<button class="icon-btn" data-wp-del type="button" title="删除此站" style="width:44px;flex:0 0 auto">'+icon('trash-2',16)+'</button></div>';
+}
+function openWaypoints(){
+  showModal('途经点路线 · 多站规划',
+    '<div id="wpBox"></div>'
+    +'<button class="btn btn-ghost" id="btnWpAdd" type="button" style="margin-bottom:8px">'+icon('plus',15)+'添加途经点（最多 '+WP_MAX+' 站）</button>'
+    +'<div class="tip">按顺序选择要经过的地点，路线将从「出发点」依次串联，最后一站即目的地。当前出发点：'+esc(originName())+'。</div>',
+    [
+      {label:'取消', cls:'btn-ghost'},
+      {label:'生成路线', cls:'btn', onClick:function(){ collectWaypoints(); }}
+    ]);
+  var box=el('wpBox');
+  function draw(){
+    var draft=(S.wpDraft && S.wpDraft.length) ? S.wpDraft : [null];
+    box.innerHTML=draft.map(function(v){ return wpRowHTML(v); }).join('');
+  }
+  draw();
+  el('btnWpAdd').addEventListener('click',function(){
+    var cur=(S.wpDraft||[]).filter(function(v){ return !!v; });
+    if(cur.length>=WP_MAX){ toast('最多 '+WP_MAX+' 站'); return; }
+    S.wpDraft=(S.wpDraft||[]).concat([null]);
+    draw();
+  });
+  box.addEventListener('click',function(e){
+    var del=e.target.closest('[data-wp-del]');
+    if(!del) return;
+    var row=del.closest('[data-wp]');
+    var rows=box.querySelectorAll('[data-wp]');
+    var idx=-1;
+    for(var i=0;i<rows.length;i++){ if(rows[i]===row){ idx=i; break; } }
+    if(idx<0) return;
+    S.wpDraft=(S.wpDraft||[]).slice();
+    S.wpDraft.splice(idx,1);
+    if(!S.wpDraft.length) S.wpDraft=[null];
+    draw();
+  });
+  box.addEventListener('change',function(e){
+    var sels=box.querySelectorAll('[data-wp-sel]');
+    S.wpDraft=[];
+    for(var j=0;j<sels.length;j++) S.wpDraft.push(sels[j].value||null);
+  });
+}
+function collectWaypoints(){
+  var box=el('wpBox');
+  if(!box) return;
+  var sels=box.querySelectorAll('[data-wp-sel]');
+  var ids=[];
+  for(var i=0;i<sels.length;i++){ var v=sels[i].value; if(v) ids.push(v); }
+  var seen={}; var uniq=[];
+  for(var k=0;k<ids.length;k++){ if(!seen[ids[k]]){ seen[ids[k]]=1; uniq.push(ids[k]); } }
+  if(!uniq.length){ toast('请先选择途经点'); return; }
+  if(setRouteWaypoints(uniq)) showView('map');
+}
+
+/* ================= 地图 ================= */
+var CAT_COLOR={teach:'#3b82f6', life:'#f59e0b', sport:'#10b981', entry:'#8b5cf6', admin:'#64748b', other:'#0ea5e9'};
+var PI2=Math.PI*2;
+var RENDER={raf:0, anim:null, fling:null};
+function requestRender(){
+  if(RENDER.raf) return;
+  RENDER.raf=requestAnimationFrame(frame);
+}
+function frame(ts){
+  RENDER.raf=0;
+  var more=stepAnim(ts);
+  if(S.view==='map') drawMap(ts);
+  if(more) requestRender();
+}
+function stepAnim(ts){
+  if(RENDER.anim){
+    var a=RENDER.anim, t=Math.min(1,(ts-a.t0)/(a.dur||220));
+    var e=1-Math.pow(1-t,3);
+    M.scale=a.s0*Math.pow(a.s1/a.s0, e);
+    if(a.ax!=null){
+      var rr=M.scale/a.s0;
+      M.ox=a.ax-(a.ax-a.ox0)*rr; M.oy=a.ay-(a.ay-a.oy0)*rr;
+    }else{
+      M.ox=a.ox0+(a.ox1-a.ox0)*e; M.oy=a.oy0+(a.oy1-a.oy0)*e;
+    }
+    clampView();
+    if(t>=1){ RENDER.anim=null; return false; }
+    return true;
+  }
+  if(RENDER.fling){
+    var f=RENDER.fling, dt=Math.min(40, Math.max(1, ts-f.last)); f.last=ts;
+    M.ox+=f.vx*dt; M.oy+=f.vy*dt;
+    var damp=Math.exp(-dt/230); f.vx*=damp; f.vy*=damp;
+    clampView();
+    if(Math.abs(f.vx)<0.015 && Math.abs(f.vy)<0.015){ RENDER.fling=null; return false; }
+    return true;
+  }
+  return false;
+}
+function mapMetrics(){
+  var cv=el('mapCanvas'), wrap=cv.parentElement;
+  var w=wrap.clientWidth||600, h=wrap.clientHeight||500;
+  M.w=w; M.h=h;
+  var padX=24, padTop=46, padBottom=126;
+  var fit=Math.min((w-padX*2)/MAP_W_M, (h-padTop-padBottom)/MAP_H_M);
+  fit=Math.max(0.04, Math.min(4, fit));
+  M.fitScale=fit;
+  M.minS=fit*0.92;
+  M.maxS=Math.max(fit*7, (1465/MAP_W_M)*dpr*1.15);
+  M.padTop=padTop; M.padBottom=padBottom;
+}
+function clampView(){
+  if(!M.w||!M.h) return;
+  var cx=(M.w/2-M.ox)/M.scale, cy=(M.h/2-M.oy)/M.scale;
+  var limX=MAP_W_M/2+(M.w*0.32)/M.scale, limY=MAP_H_M/2+(M.h*0.32)/M.scale;
+  cx=Math.max(-limX,Math.min(limX,cx)); cy=Math.max(-limY,Math.min(limY,cy));
+  M.ox=M.w/2-cx*M.scale; M.oy=M.h/2-cy*M.scale;
+}
+function worldXY(lat,lng){
+  var kx=111320*Math.cos(rad(M.geo.midLat));
+  return [(lng-M.geo.lng0)*kx, (M.geo.lat0-lat)*111320];
+}
+function w2s(p){ var w=worldXY(p.lat,p.lng); return [M.ox+w[0]*M.scale, M.oy+w[1]*M.scale]; }
+function worldBBox(){
+  var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  S.data.nodes.forEach(function(n){
+    var w=worldXY(n.lat,n.lng);
+    minX=Math.min(minX,w[0]); maxX=Math.max(maxX,w[0]);
+    minY=Math.min(minY,w[1]); maxY=Math.max(maxY,w[1]);
+  });
+  if(minX===Infinity){ minX=-1;maxX=1;minY=-1;maxY=1; }
+  return {minX:minX,maxX:maxX,minY:minY,maxY:maxY};
+}
+function fitMap(animate){
+  mapMetrics();
+  var s=M.fitScale;
+  var ox=M.w/2, oy=M.padTop+(M.h-M.padTop-M.padBottom)/2;
+  if(animate){ animateViewTo(s,ox,oy,240); }
+  else{ M.scale=s; M.ox=ox; M.oy=oy; clampView(); requestRender(); }
+}
+function animateViewTo(s1,ox1,oy1,dur){
+  s1=Math.max(M.minS,Math.min(M.maxS,s1));
+  RENDER.fling=null;
+  RENDER.anim={t0:performance.now(), dur:dur||260, s0:M.scale, s1:s1, ox0:M.ox, oy0:M.oy, ox1:ox1, oy1:oy1, ax:null};
+  requestRender();
+}
+function zoomAnimate(f, ax, ay, dur){
+  var s1=Math.max(M.minS, Math.min(M.maxS, M.scale*f));
+  if(Math.abs(s1-M.scale)<1e-6) return;
+  if(ax==null){ ax=M.w/2; ay=(M.padTop+(M.h-M.padBottom))/2; }
+  RENDER.fling=null;
+  RENDER.anim={t0:performance.now(), dur:dur||200, s0:M.scale, s1:s1, ox0:M.ox, oy0:M.oy, ax:ax, ay:ay};
+  requestRender();
+}
+function zoomAt(f,mx,my){
+  var ns=Math.max(M.minS, Math.min(M.maxS, M.scale*f));
+  if(ns===M.scale) return;
+  var r=ns/M.scale;
+  M.ox=mx-(mx-M.ox)*r; M.oy=my-(my-M.oy)*r; M.scale=ns;
+  clampView(); requestRender();
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function fitRoute(){
+  if(!S.route||S.route.length<2){ fitMap(true); return; }
+  mapMetrics();
+  var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  S.route.forEach(function(id){
+    var n=nodeById(id); if(!n) return;
+    var w=worldXY(n.lat,n.lng);
+    minX=Math.min(minX,w[0]); maxX=Math.max(maxX,w[0]);
+    minY=Math.min(minY,w[1]); maxY=Math.max(maxY,w[1]);
+  });
+  if(minX===Infinity){ fitMap(true); return; }
+  var padX=84, padTop=92, padBottom=164;
+  var bw=Math.max(30,maxX-minX), bh=Math.max(30,maxY-minY);
+  var s=Math.min((M.w-padX*2)/bw, (M.h-padTop-padBottom)/bh);
+  s=Math.min(s, M.fitScale*3.4);
+  s=Math.max(M.minS, Math.min(M.maxS, s));
+  var cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+  var sx=M.w/2, sy=padTop+(M.h-padTop-padBottom)/2;
+  animateViewTo(s, sx-cx*s, sy-cy*s, 300);
+}
+function focusNode(n, minZoom){
+  if(!n) return;
+  mapMetrics();
+  var w=worldXY(n.lat,n.lng);
+  var s=Math.max(M.scale, Math.max(M.fitScale*(minZoom||2.4), 1.0));
+  s=Math.min(M.maxS, s);
+  var sx=M.w/2, sy=M.padTop+(M.h-M.padTop-M.padBottom)*0.42;
+  animateViewTo(s, sx-w[0]*s, sy-w[1]*s, 300);
+}
+function traceRoundedPath(ctx, pts, r){
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for(var i=1;i<pts.length-1;i++){
+    var p=pts[i], nx=pts[i+1];
+    var l1=Math.hypot(p[0]-pts[i-1][0], p[1]-pts[i-1][1])*0.45;
+    var l2=Math.hypot(nx[0]-p[0], nx[1]-p[1])*0.45;
+    var rr2=Math.max(0, Math.min(r, l1, l2));
+    if(rr2>0.5) ctx.arcTo(p[0], p[1], nx[0], nx[1], rr2);
+    else ctx.lineTo(p[0], p[1]);
+  }
+  ctx.lineTo(pts[pts.length-1][0], pts[pts.length-1][1]);
+}
+function drawRouteArrows(ctx, rp){
+  var total=0;
+  for(var ti=1;ti<rp.length;ti++) total+=Math.hypot(rp[ti][0]-rp[ti-1][0], rp[ti][1]-rp[ti-1][1]);
+  if(total<32) return;
+  var gap=Math.max(30, Math.min(84, total/5.5));
+  var next=gap*0.72, cum=0;
+  for(var i=1;i<rp.length;i++){
+    var ax=rp[i-1][0], ay=rp[i-1][1], bx=rp[i][0], by=rp[i][1];
+    var dx=bx-ax, dy=by-ay, len=Math.hypot(dx,dy);
+    if(len<2){ continue; }
+    var ux=dx/len, uy=dy/len;
+    while(next<cum+len-8){
+      var t=next-cum;
+      if(t>10 && t<len-8){
+        var px=ax+ux*t, py=ay+uy*t;
+        ctx.save(); ctx.translate(px,py); ctx.rotate(Math.atan2(uy,ux));
+        ctx.beginPath(); ctx.moveTo(5.2,0); ctx.lineTo(-3.8,-4.4); ctx.lineTo(-1.6,0); ctx.lineTo(-3.8,4.4); ctx.closePath();
+        ctx.fillStyle='#ffffff'; ctx.fill();
+        ctx.restore();
+      }
+      next+=gap;
+    }
+    cum+=len;
+  }
+}
+function drawEndpoint(ctx,p,color,label){
+  ctx.beginPath(); ctx.arc(p[0],p[1],8.5,0,PI2);
+  ctx.fillStyle=color; ctx.fill();
+  ctx.lineWidth=2.4; ctx.strokeStyle='#fff'; ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font='700 10px -apple-system,PingFang SC,Microsoft YaHei,sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label,p[0],p[1]+0.5); ctx.textBaseline='alphabetic';
+}
+function drawMap(ts){
+  var cv=el('mapCanvas'), wrap=cv.parentElement;
+  var w=wrap.clientWidth, h=wrap.clientHeight;
+  if(w<10||h<10) return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+  cv.style.width=w+'px'; cv.style.height=h+'px';
+  if(w!==M.w||h!==M.h){ M.w=w; M.h=h; }
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#eaeff6'; ctx.fillRect(0,0,w,h);
+  /* 画布底纹（微点阵），避免缩小看全图时大面积空白显得单调 */
+  ctx.fillStyle='rgba(150,172,200,.28)';
+  for(var gy=14; gy<h; gy+=22){ for(var gx=14; gx<w; gx+=22){ ctx.fillRect(gx,gy,1.6,1.6); } }
+  var mapReady = mapImg.complete && mapImg.naturalWidth>0;
+  var mx=M.ox-MAP_W_M/2*M.scale, my=M.oy-MAP_H_M/2*M.scale, mw=MAP_W_M*M.scale, mh=MAP_H_M*M.scale;
+  if(mapReady){
+    ctx.save();
+    ctx.shadowColor='rgba(24,54,92,.22)'; ctx.shadowBlur=18; ctx.shadowOffsetY=4;
+    ctx.fillStyle='#f7fafd'; ctx.fillRect(mx,my,mw,mh);
+    ctx.restore();
+    ctx.imageSmoothingEnabled=true;
+    try{ ctx.imageSmoothingQuality='high'; }catch(e){}
+    ctx.drawImage(mapImg, mx, my, mw, mh);
+  } else {
+    var b=worldBBox();
+    var x0=M.ox+b.minX*M.scale-30*M.scale, y0=M.oy+b.minY*M.scale-30*M.scale;
+    var x1=M.ox+b.maxX*M.scale+30*M.scale, y1=M.oy+b.maxY*M.scale+30*M.scale;
+    ctx.fillStyle='rgba(232,241,251,.92)';
+    rr(ctx,x0,y0,x1-x0,y1-y0,Math.min(26,12*M.scale+6)); ctx.fill();
+    ctx.lineWidth=2.5; ctx.strokeStyle='#cfdef0'; ctx.lineCap='round';
+    S.data.edges.forEach(function(e){
+      var A=nodeById(e[0]), B=nodeById(e[1]);
+      if(!A||!B) return;
+      var s1=w2s(A), s2=w2s(B);
+      ctx.beginPath(); ctx.moveTo(s1[0],s1[1]); ctx.lineTo(s2[0],s2[1]); ctx.stroke();
+    });
+  }
+  /* ---------- 路线 ---------- */
+  if(S.route && S.route.length>1){
+    var rp=[];
+    S.route.forEach(function(id){ var n=nodeById(id); if(n) rp.push(w2s(n)); });
+    if(rp.length>1){
+      ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.beginPath(); traceRoundedPath(ctx, rp, 13);
+      ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=10; ctx.stroke();
+      ctx.strokeStyle='#2f7cf6'; ctx.lineWidth=5.8; ctx.stroke();
+      drawRouteArrows(ctx, rp);
+      drawEndpoint(ctx, rp[0], '#12a150', '起');
+      if(S.target && S.route[S.route.length-1]!==S.target) drawEndpoint(ctx, rp[rp.length-1], '#e0453e', '终');
+    }
+  }
+  /* ---------- 轨迹 ---------- */
+  var trackLayers=[];
+  if(S.track && S.track.points.length>1) trackLayers.push({pts:S.track.points, color:'#e6a23c', dash:false});
+  if(S.viewTrack && S.viewTrack.points.length>1) trackLayers.push({pts:S.viewTrack.points, color:'#9b59b6', dash:true});
+  trackLayers.forEach(function(t){
+    ctx.beginPath();
+    var f1=true;
+    t.pts.forEach(function(pt){ var s=w2s(pt); if(f1){ ctx.moveTo(s[0],s[1]); f1=false; } else ctx.lineTo(s[0],s[1]); });
+    ctx.strokeStyle=t.color; ctx.lineWidth=3.5; ctx.lineCap='round';
+    ctx.setLineDash(t.dash?[8,6]:[]); ctx.stroke(); ctx.setLineDash([]);
+    var st=w2s(t.pts[0]), en=w2s(t.pts[t.pts.length-1]);
+    ctx.fillStyle=t.color;
+    ctx.beginPath(); ctx.arc(st[0],st[1],4,0,PI2); ctx.fill();
+    ctx.beginPath(); ctx.arc(en[0],en[1],4,0,PI2); ctx.fill();
+  });
+  /* ---------- 节点 ---------- */
+  M.hit={};
+  var routeIds={};
+  if(S.route) S.route.forEach(function(id){ routeIds[id]=1; });
+  var SIL='-apple-system,PingFang SC,Microsoft YaHei,sans-serif';
+  var labelBoxes=[];
+  function labelFits(x,y,tw){ /* 标签矩形与已放置标签是否重叠（x 居中，y 为文字基线） */
+    var lx=x-tw/2-2, ty=y-11, r=x+tw/2+2, b=y+3;
+    for(var li=0;li<labelBoxes.length;li++){
+      var q=labelBoxes[li];
+      if(lx<q[2] && r>q[0] && ty<q[3] && b>q[1]) return false;
+    }
+    labelBoxes.push([lx,ty,r,b]); return true;
+  }
+  /* 1) 路径点（小圆点，路线上的高亮） */
+  S.data.nodes.forEach(function(n){
+    var s=w2s(n); M.hit[n.id]=[s[0],s[1]];
+    if(n.type!=='path') return;
+    var onR=routeIds[n.id]===1;
+    ctx.beginPath(); ctx.arc(s[0],s[1],onR?3.6:2.4,0,PI2);
+    ctx.fillStyle=onR?'rgba(255,255,255,.95)':'rgba(70,100,135,.42)'; ctx.fill();
+    if(onR){ ctx.lineWidth=1.8; ctx.strokeStyle='#2f7cf6'; ctx.stroke(); }
+  });
+  /* 2) 目的地点位（非目标） */
+  var showAllLabels = M.scale >= M.fitScale*1.75;
+  S.data.nodes.forEach(function(n){
+    if(n.type==='path' || n.id===S.target) return;
+    var s=w2s(n), onR=routeIds[n.id]===1;
+    var col=CAT_COLOR[n.category]||CAT_COLOR.other;
+    if(onR){ ctx.beginPath(); ctx.arc(s[0],s[1],9.5,0,PI2); ctx.fillStyle='rgba(47,124,246,.18)'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(s[0],s[1],onR?5.6:4.4,0,PI2);
+    ctx.fillStyle=col; ctx.fill();
+    ctx.lineWidth=1.8; ctx.strokeStyle='#fff'; ctx.stroke();
+    if(M.sheetId===n.id){ ctx.beginPath(); ctx.arc(s[0],s[1],10,0,PI2); ctx.strokeStyle='rgba(47,124,246,.8)'; ctx.lineWidth=2.2; ctx.stroke(); }
+    var showLabel = onR || showAllLabels;
+    if(showLabel){
+      ctx.font=(onR?'700 ':'500 ')+'12px '+SIL;
+      var tw=ctx.measureText(n.name).width;
+      if(onR || labelFits(s[0], s[1]+16, tw)){
+        ctx.textAlign='center';
+        ctx.lineWidth=3.6; ctx.strokeStyle='rgba(255,255,255,.94)'; ctx.lineJoin='round';
+        ctx.strokeText(n.name, s[0], s[1]+16);
+        ctx.fillStyle= onR? '#1c5fc9' : '#23364a';
+        ctx.fillText(n.name, s[0], s[1]+16);
+      }
+    }
+  });
+  /* 3) 目标点（大图钉） */
+  if(S.target){
+    var tn=nodeById(S.target);
+    if(tn){
+      var ts0=w2s(tn); var tx=ts0[0], ty=ts0[1];
+      ctx.beginPath(); ctx.arc(tx, ty+2, 16, 0, PI2); ctx.fillStyle='rgba(224,69,62,.20)'; ctx.fill();
+      ctx.save();
+      ctx.shadowColor='rgba(150,25,20,.35)'; ctx.shadowBlur=8; ctx.shadowOffsetY=2;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx-8, ty-16); ctx.lineTo(tx+8, ty-16); ctx.closePath();
+      ctx.fillStyle='#e0453e'; ctx.fill();
+      ctx.beginPath(); ctx.arc(tx, ty-22, 11.5, 0, PI2); ctx.fillStyle='#e0453e'; ctx.fill();
+      ctx.restore();
+      ctx.lineWidth=2.4; ctx.strokeStyle='#fff';
+      ctx.beginPath(); ctx.arc(tx, ty-22, 11.5, 0, PI2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx, ty-22, 4.2, 0, PI2); ctx.fillStyle='#fff'; ctx.fill();
+      ctx.font='700 13px '+SIL; ctx.textAlign='center';
+      var tw2=ctx.measureText(tn.name).width;
+      ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineJoin='round';
+      ctx.strokeText(tn.name, tx, ty+20); ctx.fillStyle='#c7362f'; ctx.fillText(tn.name, tx, ty+20);
+      labelBoxes.push([tx-tw2/2-3, ty+6, tx+tw2/2+3, ty+23]);
+    }
+  }
+  /* 选中环 / 编辑态辅助线 */
+  var ringId=M.editOn?(M.linkFrom||M.lineFrom):null;
+  if(ringId && M.hit[ringId]){
+    var s0=M.hit[ringId];
+    ctx.strokeStyle='#2f7cf6'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(s0[0],s0[1],12,0,PI2); ctx.stroke();
+  }
+  if(M.editOn && M.freeOn && M.freePts && M.freePts.length>1){
+    ctx.strokeStyle='#2f7cf6'; ctx.lineWidth=3.5; ctx.setLineDash([6,4]);
+    ctx.beginPath(); var ff=true;
+    M.freePts.forEach(function(pt){ if(ff){ ctx.moveTo(pt.x,pt.y); ff=false; } else ctx.lineTo(pt.x,pt.y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  if(M.editOn && M.linkChain && M.linkChain.length>1){
+    ctx.strokeStyle='rgba(47,124,246,.8)'; ctx.lineWidth=3.5; ctx.setLineDash([7,5]);
+    ctx.beginPath(); var fc=true;
+    M.linkChain.forEach(function(cid){ var hh=M.hit[cid]; if(!hh) return; if(fc){ ctx.moveTo(hh[0],hh[1]); fc=false; } else ctx.lineTo(hh[0],hh[1]); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 我的位置（若存在） */
+  var p=effPos();
+  if(p){
+    var s2=w2s(p);
+    if(S.pos && S.pos.acc){
+      ctx.fillStyle='rgba(47,124,246,.12)';
+      ctx.beginPath(); ctx.arc(s2[0],s2[1],Math.min(70,Math.max(8,S.pos.acc*M.scale)),0,PI2); ctx.fill();
+    }
+    ctx.fillStyle='rgba(47,124,246,.22)';
+    ctx.beginPath(); ctx.arc(s2[0],s2[1],13,0,PI2); ctx.fill();
+    ctx.fillStyle='#2f7cf6'; ctx.beginPath(); ctx.arc(s2[0],s2[1],6,0,PI2); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+  }
+  /* ---------- 比例尺 / 指北针 ---------- */
+  (function(){
+    var barTarget=86/M.scale;
+    var meters=[5,10,20,25,50,100,200,250,500];
+    var pick=meters[0];
+    for(var i=0;i<meters.length;i++){ if(meters[i]<=barTarget) pick=meters[i]; }
+    var bw=pick*M.scale;
+    var infoH=(el('mapInfo')&&!M.editOn)?el('mapInfo').offsetHeight:0;
+    var bx=12, by=Math.max(54, h-16-infoH-34);
+    /* 无底框比例尺：白色描边托底，避免遮住底图标签 */
+    ctx.lineCap='butt';
+    ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(bx+3,by+12); ctx.lineTo(bx+3+bw,by+12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx+3,by+6); ctx.lineTo(bx+3,by+18); ctx.moveTo(bx+3+bw,by+6); ctx.lineTo(bx+3+bw,by+18); ctx.stroke();
+    ctx.strokeStyle='#3d5878'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(bx+3,by+12); ctx.lineTo(bx+3+bw,by+12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx+3,by+6); ctx.lineTo(bx+3,by+18); ctx.moveTo(bx+3+bw,by+6); ctx.lineTo(bx+3+bw,by+18); ctx.stroke();
+    ctx.font='600 11px '+SIL; ctx.textAlign='left';
+    ctx.lineWidth=3.2; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineJoin='round';
+    var sbTxt=(pick>=1000? (pick/1000)+' km' : pick+' m');
+    ctx.strokeText(sbTxt, bx+8+bw, by+16);
+    ctx.fillStyle='#2b3f57'; ctx.fillText(sbTxt, bx+8+bw, by+16);
+    /* 指北针 */
+    var nx=28, ny=26;
+    ctx.beginPath(); ctx.arc(nx,ny,16,0,PI2); ctx.fillStyle='rgba(255,255,255,.86)'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(nx,ny-10); ctx.lineTo(nx+5,ny+8); ctx.lineTo(nx,ny+4); ctx.lineTo(nx-5,ny+8); ctx.closePath();
+    ctx.fillStyle='#2f6fb5'; ctx.fill();
+    ctx.fillStyle='#1f4f8a'; ctx.font='700 9px '+SIL; ctx.textAlign='center';
+    ctx.fillText('N', nx, ny-11);
+  })();
+  if(M.editOn){
+    ctx.font='500 11px '+SIL;
+    ctx.textAlign='left';
+    ctx.fillStyle='rgba(43,108,176,.92)';
+    ctx.fillText(M.linkMode?'连线模式：依次点击两个点位':(M.addArmed?'放置模式：点击地图空白处':'编辑中：拖动点位调整位置'),10,20);
+    ctx.textAlign='center';
+  }
+}
+function updateMapInfo(){
+  var t=el('mapTargetLine');
+  if(S.target && S.route){
+    var n=nodeById(S.target);
+    var total=routeTotal();
+    if(S.stops && S.stops.length>1){
+      t.innerHTML='多站路线：途经 '+S.stops.length+' 站 · 终点 <b>'+esc(n.name)+'</b> · 全程 '+fmtDist(total)+' · 约 '+fmtMin(total)+' 分钟';
+    }else{
+      t.innerHTML='<b>'+esc(n.name)+'</b> · 全程 '+fmtDist(total)+' · 约 '+fmtMin(total)+' 分钟';
+    }
+  }else{
+    t.textContent='未选择目的地，点首页「导航」选择出发点和目的地';
+  }
+  if(S.viewTrack){
+    t.innerHTML+='<div style="font-size:11.5px;color:#9b59b6;margin-top:4px">回看历史步行轨迹 '+fmtDist(S.viewTrack.dist)+'（点「清除路线」隐藏）</div>';
+  }
+  var b=el('btnSteps'); if(b) b.style.display=(S.route && S.route.length>1)?'':'none';
+  var bc=el('btnClearRoute'); if(bc) bc.style.display=(S.route && S.route.length>1)?'':'none';
+}
+function mapTap(e){
+  var cv=el('mapCanvas');
+  var rect=cv.getBoundingClientRect();
+  var mx=e.clientX-rect.left, my=e.clientY-rect.top;
+  var best=null, bd=22;
+  for(var id in M.hit){
+    var nd=nodeById(id);
+    var d=Math.hypot(M.hit[id][0]-mx, M.hit[id][1]-my)-(nd && nd.type!=='path'?4:0);
+    if(d<bd){ bd=d; best=id; }
+  }
+  if(best){
+    var n=nodeById(best);
+    if(n && n.type!=='path') openSheet(n);
+    else if(n) toast('路口节点：'+n.name+'（在「数据」中管理连线）');
+  }else closeSheet();
+}
+function openSheet(n){
+  el('sheetName').textContent=n.name;
+  M.sheetId=n.id;
+  var p=effPos();
+  var u=nodeUxy(n);
+  var parts=[];
+  if(TYPE_LABEL[n.type]) parts.push(TYPE_LABEL[n.type]);
+  if(CATS[n.category]) parts.push(CATS[n.category].label);
+  if(n.desc) parts.push(n.desc);
+  el('sheetMeta').textContent=parts.join(' · ')+(p?' · 距你 '+fmtDist(dist(p,n)):'')+' · 坐标 '+n.lat.toFixed(5)+', '+n.lng.toFixed(5)+(M.editOn?' · 底图 '+(u.ux*100).toFixed(1)+'%, '+(u.uy*100).toFixed(1)+'%':'');
+  el('btnSheetGo').onclick=function(){ closeSheet(); if(setTarget(n.id)) showView('map'); };
+  var canEdit=!!M.editOn;
+  el('sheetEditRow').style.display=canEdit?'flex':'none';
+  el('mapSheet').classList.add('show');
+  requestRender();
+}
+function closeSheet(){ if(M.sheetId){ M.sheetId=null; requestRender(); } el('mapSheet').classList.remove('show'); }
+/* ---------- 路线步骤 ---------- */
+function routeSteps(){
+  var r=S.route; if(!r||r.length<2) return [];
+  var steps=[]; 
+  for(var i=0;i<r.length-1;i++){
+    var A=nodeById(r[i]), B=nodeById(r[i+1]);
+    if(!A||!B) continue;
+    var seg=dist(A,B);
+    var turn='';
+    if(i<r.length-2){
+      var C=nodeById(r[i+2]);
+      if(C){ var ang=angDiff(bearing(B,C), bearing(A,B)); if(Math.abs(ang)>=28) turn=ang>0?'右转':'左转'; }
+    }
+    steps.push({from:A, to:B, seg:seg, turn:turn});
+  }
+  return steps;
+}
+function showSteps(){
+  var steps=routeSteps();
+  if(!steps.length){ toast('还没有规划路线'); return; }
+  var total=routeTotal();
+  var html='<div class="steps-sum"><b>'+fmtDist(total)+'</b> · 约 '+fmtMin(total)+' 分钟 · 途经 '+(S.route.length-2>0?S.route.length-2:0)+' 个路口</div><div class="steps-list">';
+  steps.forEach(function(st,i){
+    html+='<div class="step-row">'
+      +'<div class="step-ic'+(st.turn?' tn':'')+'">'+(st.turn==='左转'?'↰':(st.turn==='右转'?'↱':'↑'))+'</div>'
+      +'<div class="step-body"><div class="step-main">'+(i===steps.length-1?'到达终点 <b>'+esc(st.to.name)+'</b>':(st.turn?'在 <b>'+esc(st.to.name)+'</b> 附近 <span class="step-turn">'+st.turn+'</span>':'沿路前往 <b>'+esc(st.to.name)+'</b>'))+'</div>'
+      +'<div class="step-sub">'+fmtDist(st.seg)+'</div></div></div>';
+  });
+  html+='</div>';
+  showModal('路线详情', html, [{label:'关闭', cls:'btn-ghost'}]);
+}
+
+/* ================= AR 实景导航 ================= */
+function setBanner(msg){
+  var b=el('arBanner');
+  if(!msg){ b.classList.remove('show'); return; }
+  b.textContent=msg; b.classList.add('show');
+}
+function camErrText(err){
+  var name=err&&err.name;
+  if(name==='NotAllowedError'||name==='SecurityError'||name==='PermissionDeniedError')
+    return '摄像头权限被拒绝。请在浏览器地址栏的权限设置中允许「摄像头」，然后重新进入 AR 导航。';
+  if(name==='NotFoundError'||name==='DevicesNotFoundError')
+    return '未检测到可用摄像头，已切换为模拟实景背景。';
+  if(name==='InsecureContext'||!window.isSecureContext)
+    return '当前不是安全环境，浏览器禁用了摄像头。请在电脑上双击「启动本地服务.bat」并访问 http://localhost:8787';
+  if(name==='NotReadableError') return '摄像头被其他程序占用，请关闭后重试。';
+  return '摄像头启动失败：'+(err&&err.message?err.message:'未知错误');
+}
+function startCamera(){
+  var v=el('arVideo'), fb=el('arFallback');
+  try{
+    if(!window.isSecureContext){
+      var e0=new Error('insecure'); e0.name='InsecureContext'; throw e0;
+    }
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+      var e1=new Error('no mediaDevices'); e1.name='InsecureContext'; throw e1;
+    }
+    navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}
+    }).then(function(stream){
+      S.stream=stream;
+      v.srcObject=stream;
+      var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
+      v.style.display='block'; fb.style.display='none';
+    }).catch(function(err){
+      if(S.stream){ S.stream.getTracks().forEach(function(t){ t.stop(); }); S.stream=null; }
+      v.srcObject=null; v.style.display='none';
+      fb.style.display='flex';
+      el('fbMsg').textContent=camErrText(err);
+    });
+  }catch(err){
+    v.srcObject=null; v.style.display='none';
+    fb.style.display='flex';
+    el('fbMsg').textContent=camErrText(err);
+  }
+}
+function stopCamera(){
+  if(S.stream){ S.stream.getTracks().forEach(function(t){ t.stop(); }); S.stream=null; }
+  var v=el('arVideo'); v.srcObject=null;
+}
+function handleOrientation(e){
+  if(typeof e.webkitCompassHeading==='number' && !isNaN(e.webkitCompassHeading)){
+    S.heading=((e.webkitCompassHeading%360)+360)%360; S.hasSensor=true; S.absOri=true;
+    return;
+  }
+  if(typeof e.alpha==='number' && e.alpha!==null && !S.absOri){
+    S.heading=((360-e.alpha)%360+360)%360; S.hasSensor=true;
+  }
+}
+function enterAR(){
+  /* iOS 方向传感器权限（必须在用户手势里请求） */
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r!=='granted') setBanner('未授予方向传感器权限：可左右拖动顶部罗盘手动模拟转向');
+    }).catch(function(){ setBanner('方向传感器不可用：可左右拖动顶部罗盘手动模拟转向'); });
+  }
+  fillSimSelect();
+  startCamera();
+  startGps();
+  updateTrackBtn();
+  if(S.route && S.pos) startTrack(true);
+  setTimeout(function(){ if(!S.hasSensor && S.view==='ar') setBanner('未检测到方向传感器（电脑演示常见）：可左右拖动顶部罗盘模拟转向，用「前进」按钮模拟行走'); },1600);
+}
+function exitAR(){
+  stopCamera();
+  finishTrack(true);
+  setBanner('');
+  showView(S.route?'map':'home');
+}
+function dirCN(d){
+  var m={0:'北',45:'东北',90:'东',135:'东南',180:'南',225:'西南',270:'西',315:'西北'};
+  return m[d]||'';
+}
+function drawCompass(){
+  var c=el('compassCanvas');
+  var w=c.clientWidth, h=56;
+  if(w<10) return;
+  if(c.width!==Math.round(w*dpr)){ c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); }
+  var ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  var ppd=3.6;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  var start=Math.floor((S.heading-65)/5)*5;
+  for(var d=start; d<=S.heading+65; d+=5){
+    var x=w/2+(d-S.heading)*ppd;
+    if(x<4||x>w-4) continue;
+    var dd=((d%360)+360)%360;
+    var major=dd%45===0, mid=dd%15===0;
+    ctx.strokeStyle=major?'#4a90d9':'rgba(90,120,150,.45)';
+    ctx.lineWidth=major?2:1;
+    ctx.beginPath(); ctx.moveTo(x,h-6); ctx.lineTo(x,h-6-(major?15:mid?9:5)); ctx.stroke();
+    if(major){
+      ctx.fillStyle='#22313f'; ctx.font='600 12px -apple-system,PingFang SC,Microsoft YaHei,sans-serif';
+      ctx.fillText(dirCN(dd),x,4);
+    }
+  }
+  ctx.fillStyle='#e05a5a';
+  ctx.beginPath(); ctx.moveTo(w/2-6,h-2); ctx.lineTo(w/2+6,h-2); ctx.lineTo(w/2,h-12); ctx.closePath(); ctx.fill();
+}
+function updateAR(){
+  var main=el('arMain'), sub=el('arSub'), aw=el('arrowWrap'), ad=el('arrowDist'), th=el('turnHint');
+  var r=S.route;
+  if(!r || !S.target){
+    main.textContent='请先在首页选择目的地';
+    sub.textContent='';
+    aw.style.opacity='.25'; ad.textContent=''; th.style.display='none';
+    return;
+  }
+  aw.style.opacity='1';
+  var p=effPos();
+  if(!p){
+    main.textContent='正在获取位置…';
+    sub.textContent='电脑演示请用右上角「演示位置」选择一个起点，再用下方按钮前进';
+    ad.textContent=''; th.style.display='none';
+    return;
+  }
+  while(S.routeIdx<r.length-2 && dist(p,nodeById(r[S.routeIdx+1]))<12){ S.routeIdx++; checkStopPassed(r[S.routeIdx]); }
+  var nextIdx=Math.min(S.routeIdx+1, r.length-1);
+  var nx=nodeById(r[nextIdx]);
+  var dNext=dist(p,nx);
+  var isFinal=nextIdx===r.length-1;
+  var rel=angDiff(bearing(p,nx), S.heading);
+  var remain=routeRemain(p);
+  var tgt=nodeById(S.target);
+  var txt;
+  if(isFinal){
+    txt = dNext<=ARRIVE_R ? '已到达「'+tgt.name+'」' : '直行 '+fmtDist(dNext)+'，即将到达「'+tgt.name+'」';
+  }else{
+    var after=nodeById(r[nextIdx+1]);
+    var t=angDiff(bearing(nx,after), bearing(p,nx));
+    txt = Math.abs(t)>=30 ? '直行 '+fmtDist(dNext)+' 后'+(t>0?'右转':'左转') : '沿当前道路直行 '+fmtDist(dNext);
+  }
+  main.textContent=txt;
+  sub.textContent='距下一点 '+fmtDist(dNext)+' · 剩余全程 '+fmtDist(remain)+' · 约 '+fmtMin(remain)+' 分钟';
+  el('arrowSvg').style.transform='rotate('+rel+'deg)';
+  ad.textContent=fmtDist(dNext);
+  th.style.display=Math.abs(rel)>110?'block':'none';
+  if(isFinal && dNext<=ARRIVE_R && !S.arrivedShown){
+    S.arrivedShown=true;
+    showArrival(tgt);
+  }
+}
+function showArrival(tgt){
+  var trackNote = S.track ? ('<br>本次步行轨迹已记录保存（'+fmtDist(S.track.dist)+'）。') : '';
+  finishTrack(true);
+  showModal('已到达目的地',
+    '<div class="arrive-ic">'+icon('flag',26)+'</div>'
+    +'<div style="text-align:center">你已到达「<b>'+esc(tgt.name)+'</b>」附近（±'+ARRIVE_R+' 米内）。<br>本次步行指引完成，用时约 '+Math.max(1,Math.round((Date.now()-S.routeStartTs)/60000))+' 分钟。'+trackNote+'</div>',
+    [
+      {label:'返回首页', cls:'btn-ghost', onClick:function(){ clearRoute(); showView('home'); }},
+      {label:'继续', cls:'btn', onClick:function(){}}
+    ]);
+}
+function fillSimSelect(){
+  var sel=el('simSelect');
+  var cur=sel.value;
+  var opts=['<option value="">演示位置：关</option>'];
+  S.data.nodes.forEach(function(n){
+    if(n.type==='path') return;
+    opts.push('<option value="'+n.id+'">'+esc(n.name)+'</option>');
+  });
+  sel.innerHTML=opts.join('');
+  if(cur) sel.value=cur;
+}
+
+/* ================= 采点 ================= */
+function updateCapGPS(){
+  var p=S.pos;
+  var line;
+  if(!window.isSecureContext && S.gpsWatch==null) line='定位：需要安全环境（localhost / HTTPS），电脑可先用「演示位置」';
+  else if(S.gpsWatch==null) line='定位：未开启';
+  else if(p) line='定位成功 · 精度 ±'+Math.round(S.pos.acc)+' 米';
+  else line='定位中…'+(S.gpsErr?'（'+S.gpsErr+'，将自动重试）':'');
+  el('gpsStatus').textContent=line;
+  el('capCoords').textContent=p ? p.lat.toFixed(6)+' , '+p.lng.toFixed(6) : '— , —';
+}
+function renderCap(){
+  el('capCount').textContent=S.data.nodes.length;
+  var html=S.data.nodes.map(function(n){
+    return '<div class="list-row"><span class="tag">'+(TYPE_LABEL[n.type]||n.type)+'</span>'
+      +'<span class="grow">'+esc(n.name)+'</span>'
+      +'<button class="mini-btn warn" data-act="del-node" data-id="'+n.id+'">删除</button></div>';
+  }).join('');
+  el('capList').innerHTML = html || '<div class="empty">还没有点位，去校园里走一圈吧</div>';
+  updateCapGPS();
+}
+function savePoint(){
+  var p=effPos();
+  if(!p){ toast('暂无位置：请等待 GPS，或在 AR 页用「演示位置」'); return; }
+  var name=(el('capName').value||'').trim()||'未命名点位';
+  var type=el('capType').value;
+  var cat=type==='building'?el('capCat').value:(type==='entry'?'entry':'other');
+  S.data.nodes.push({id:'u'+Date.now().toString(36), name:name, type:type, category:cat, lat:p.lat, lng:p.lng, desc:'现场采集'});
+  el('capName').value='';
+  if(!S.data.meta) S.data.meta={};
+  S.data.meta.demo=false;
+  save(); computeGeo(); renderCap(); renderHome();
+  toast('已保存点位「'+name+'」，记得在「数据 → 连线管理」接入路网');
+}
+
+/* ================= 数据管理 ================= */
+function nodeOpts(){
+  return S.data.nodes.map(function(n){
+    return '<option value="'+n.id+'">'+esc(n.name)+'（'+(TYPE_LABEL[n.type]||n.type)+'）</option>';
+  }).join('');
+}
+function renderData(){
+  var destN=0, pathN=0;
+  S.data.nodes.forEach(function(n){ if(n.type==='path') pathN++; else destN++; });
+  el('statNodes').textContent=destN;
+  if(el('statPaths')) el('statPaths').textContent=pathN;
+  el('statEdges').textContent=S.data.edges.length;
+  var curA=el('edgeA').value, curB=el('edgeB').value;
+  el('edgeA').innerHTML=nodeOpts(); el('edgeB').innerHTML=nodeOpts();
+  if(curA) el('edgeA').value=curA;
+  if(curB) el('edgeB').value=curB;
+  var html=S.data.edges.map(function(e,i){
+    var A=nodeById(e[0]), B=nodeById(e[1]);
+    if(!A||!B) return '';
+    return '<div class="list-row"><span class="grow">'+esc(A.name)+' — '+esc(B.name)+'<span style="color:#98a9bc"> · '+fmtDist(dist(A,B))+'</span></span>'
+      +'<button class="mini-btn warn" data-act="del-edge" data-i="'+i+'">断开</button></div>';
+  }).join('');
+  el('edgeList').innerHTML = html || '<div class="empty">暂无连线：请先选择两个点位再「连接」</div>';
+  var html2=S.data.nodes.map(function(n){
+    return '<div class="list-row"><span class="tag">'+(TYPE_LABEL[n.type]||n.type)+'</span>'
+      +'<span class="grow">'+esc(n.name)+'</span>'
+      +'<button class="mini-btn" data-act="rename" data-id="'+n.id+'">改名</button>'
+      +'<button class="mini-btn warn" data-act="del-node" data-id="'+n.id+'">删除</button></div>';
+  }).join('');
+  el('nodeList').innerHTML = html2 || '<div class="empty">暂无点位</div>';
+}
+function addEdge(){
+  var a=el('edgeA').value, b=el('edgeB').value;
+  if(!a||!b||a===b){ toast('请选择两个不同的点位'); return; }
+  var dup=S.data.edges.some(function(e){ return (e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a); });
+  if(dup){ toast('这两个点位已连接'); return; }
+  S.data.edges.push([a,b]);
+  save(); renderData();
+  toast('已连接 '+nodeById(a).name+' — '+nodeById(b).name);
+}
+function delEdge(i){
+  var e=S.data.edges[i];
+  if(!e) return;
+  var A=nodeById(e[0]), B=nodeById(e[1]);
+  S.data.edges.splice(i,1);
+  save(); renderData();
+  toast('已断开 '+(A?A.name:'?')+' — '+(B?B.name:'?'));
+}
+function delNode(id){
+  var n=nodeById(id);
+  if(!n) return;
+  showModal('删除点位','确定删除「<b>'+esc(n.name)+'</b>」吗？相关连线会一并移除。',[
+    {label:'取消', cls:'btn-ghost'},
+    {label:'删除', cls:'btn-danger', onClick:function(){
+      S.data.nodes=S.data.nodes.filter(function(x){ return x.id!==id; });
+      S.data.edges=S.data.edges.filter(function(e){ return e[0]!==id&&e[1]!==id; });
+      if(S.target===id) clearRoute();
+      save(); computeGeo(); if(M.editOn) fitMap(); refreshAll();
+      toast('已删除「'+n.name+'」');
+    }}
+  ]);
+}
+function renameNode(id){
+  var n=nodeById(id);
+  if(!n) return;
+  showModal('重命名点位','<input class="ipt" id="modalInput" value="'+esc(n.name)+'">',[
+    {label:'取消', cls:'btn-ghost'},
+    {label:'保存', cls:'btn', onClick:function(){
+      var v=(el('modalInput').value||'').trim();
+      if(v){ n.name=v; save(); refreshAll(); toast('已重命名'); }
+    }}
+  ]);
+  var inp=el('modalInput');
+  inp.focus(); inp.select();
+}
+function download(name,content,mime){
+  var blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },300);
+}
+function copyText(t,okMsg){
+  function fb(){
+    var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    ta.remove(); toast(ok?(okMsg||'已复制'):'复制失败，请手动输入');
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast(okMsg||'已复制'); }).catch(fb);
+  } else fb();
+}
+function exportJSON(){
+  download('校园导航数据.json', JSON.stringify(S.data,null,2), 'application/json;charset=utf-8');
+  toast('已导出 JSON（点位+连线）');
+}
+function importJSON(text){
+  try{
+    var d=JSON.parse(text);
+    if(!d || !d.nodes || !d.nodes.length) throw new Error('缺少 nodes');
+    if(!d.edges) d.edges=[];
+    d.nodes=d.nodes.filter(function(n){ return n && n.name && isFinite(n.lat) && isFinite(n.lng); }).map(function(n,i){
+      return {
+        id:String(n.id||('j'+i)), name:String(n.name), type:TYPE_LABEL[n.type]?n.type:'building',
+        category:CATS[n.category]?n.category:'other',
+        lat:+n.lat, lng:+n.lng, desc:String(n.desc||'')
+      };
+    });
+    d.edges=d.edges.map(function(e){ return Array.isArray(e)?e:[e.a,e.b]; })
+      .filter(function(e){ return e&&e.length>=2&&e[0]!=null&&e[1]!=null; })
+      .map(function(e){ return [String(e[0]),String(e[1])]; });
+    d.meta={demo:false}; d.version=1;
+    S.data=d;
+    S.route=null; S.target=null;
+    save(); computeGeo(); refreshAll();
+    toast('已导入：'+d.nodes.length+' 个点位，'+d.edges.length+' 条连线');
+  }catch(e){ toast('导入失败：JSON 格式不正确'); }
+}
+function csvCell(v){ v=String(v); return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportCSV(){
+  var lines=[['名称','类型','分类','纬度','经度','描述'].join(',')];
+  S.data.nodes.forEach(function(n){
+    lines.push([n.name, TYPE_LABEL[n.type]||n.type, CATS[n.category]?CATS[n.category].label:n.category, n.lat, n.lng, n.desc||''].map(csvCell).join(','));
+  });
+  download('校园点位.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('已导出 CSV（Excel 兼容，含 BOM）');
+}
+function parseCSV(text){
+  var rows=[], row=[], field='', inQ=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(inQ){
+      if(ch==='"'){ if(text[i+1]==='"'){ field+='"'; i++; } else inQ=false; }
+      else field+=ch;
+    }
+    else if(ch==='"') inQ=true;
+    else if(ch===','){ row.push(field); field=''; }
+    else if(ch==='\n'){ row.push(field); field=''; rows.push(row); row=[]; }
+    else if(ch==='\r'){ }
+    else field+=ch;
+  }
+  if(field!==''||row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+function importCSV(text){
+  var revT={'建筑':'building','出入口':'entry','路径点':'path'};
+  var revC={}; Object.keys(CATS).forEach(function(k){ revC[CATS[k].label]=k; });
+  var rows=parseCSV(text).filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+  if(!rows.length){ toast('CSV 为空'); return; }
+  var start=0;
+  if(rows[0].some(function(c){ return c.indexOf('名称')>=0||c.toLowerCase().indexOf('name')>=0; })) start=1;
+  var cnt=0;
+  for(var i=start;i<rows.length;i++){
+    var r=rows[i];
+    var name=String(r[0]||'').trim();
+    var lat=parseFloat(r[3]), lng=parseFloat(r[4]);
+    if(!name||!isFinite(lat)||!isFinite(lng)) continue;
+    S.data.nodes.push({
+      id:'c'+Date.now().toString(36)+i, name:name,
+      type:revT[String(r[1]||'').trim()]||'building',
+      category:revC[String(r[2]||'').trim()]||'other',
+      lat:lat, lng:lng, desc:String(r[5]||'').trim()
+    });
+    cnt++;
+  }
+  if(cnt){
+    if(!S.data.meta) S.data.meta={};
+    S.data.meta.demo=false;
+    save(); computeGeo(); refreshAll();
+    toast('已导入 '+cnt+' 个点位（CSV 不含连线，请在连线管理中补齐）');
+  }else toast('未解析到有效点位（列顺序：名称,类型,分类,纬度,经度,描述）');
+}
+function restoreSeed(){
+  showModal('恢复演示数据','将清除当前全部点位与连线，恢复为内置演示数据。此操作不可撤销。',[
+    {label:'取消', cls:'btn-ghost'},
+    {label:'恢复', cls:'btn-danger', onClick:function(){
+      S.data=buildSeed();
+      clearRoute();
+      save(); computeGeo(); refreshAll();
+      toast('已恢复演示数据');
+    }}
+  ]);
+}
+function refreshAll(){
+  renderChips(); renderHome(); renderCap(); renderData();
+  renderTracks(); fillOriginSelect();
+  updateMapInfo();
+  el('demoBadge').style.display=(S.data.meta&&S.data.meta.demo)?'':'none';
+  try{ el('btnBackup').style.display=localStorage.getItem('hbvtc-arnav-backup')?'':'none'; }catch(e){}
+  var vl=el('verLine');
+  if(vl) vl.textContent='版本 v1.1 · versionCode '+APP_VER+' · 数据 seedVer '+((S.data.meta&&S.data.meta.seedVer)||'-')+' · '+S.data.nodes.filter(function(n){return n.type!=='path';}).length+'点位/'+S.data.edges.length+'连线';
+  if(typeof requestRender==='function') requestRender();
+}
+
+/* ================= 弹窗与提示 ================= */
+function showModal(title, bodyHTML, actions){
+  el('modalTitle').innerHTML=icon('info',18)+'<span>'+esc(title)+'</span>';
+  el('modalBody').innerHTML=bodyHTML;
+  var box=el('modalActions'); box.innerHTML='';
+  (actions||[{label:'知道了', cls:'btn'}]).forEach(function(a){
+    var b=document.createElement('button');
+    b.className='btn '+(a.cls||'btn-ghost');
+    b.textContent=a.label;
+    b.onclick=function(){ closeModal(); if(a.onClick) a.onClick(); };
+    box.appendChild(b);
+  });
+  el('mask').classList.add('show');
+}
+function closeModal(){ el('mask').classList.remove('show'); }
+var toastTimer=null;
+function toast(msg){
+  var t=el('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },1700);
+}
+
+/* ================= 主循环（已改为按需渲染：requestRender / frame） ================= */
+
+/* ================= 初始化与事件绑定 ================= */
+function applyUserMode(){
+  if(!USER_MODE) return;
+  try{ el('mapEdit').style.display='none'; }catch(e){}
+  try{ var sc=document.querySelector('section[data-view="capture"]'); if(sc) sc.style.display='none'; }catch(e){}
+  ['cardTracks','cardEdges','cardNodes'].forEach(function(id){ var c=el(id); if(c) c.style.display='none'; });
+  ['btnExportJSON','btnExportCSV','btnImportJSON','btnImportCSV','btnRestore','btnBackup'].forEach(function(id){ var b=el(id); if(b) b.style.display='none'; });
+  var tip=el('dataTip');
+  if(tip) tip.textContent='数据保存在本机，仅用于查看地点与导航；点位与路线由管理员统一维护，如需修改请联系管理员。';
+}
+function init(){
+  loadData(); computeGeo();
+  loadTracks();
+  try{ S.originId = localStorage.getItem(ORIGIN_KEY) || ''; }catch(e){ S.originId=''; }
+  var catOpts='';
+  Object.keys(CATS).forEach(function(k){ if(k!=='entry'&&k!=='other') catOpts+='<option value="'+k+'">'+CATS[k].label+'</option>'; });
+  el('capCat').innerHTML=catOpts;
+  refreshAll();
+  applyUserMode();
+  /* 深链：#map@bTS 可直接打开地图并规划到某点位的路线；#wp 直达途经点规划弹窗 */
+  try{
+    var h=(location.hash||'').replace('#','');
+    if(h==='wp'){
+      showView('home');
+      setTimeout(openWaypoints,200);
+    } else if(h){
+      var parts=h.split('@');
+      var vi=parts[0], ti=parts[1];
+      if(['home','map','capture','data'].indexOf(vi)>=0){
+        if(vi!=='home' && ti && nodeById(ti)) setTarget(ti);
+        showView(vi);
+      }
+    }
+  }catch(e){}
+  el('btnGoNav').innerHTML=icon('compass',16)+'导航';
+  el('btnWpRoute').innerHTML=icon('route',16)+'途经点路线 · 多站规划';
+  el('btnSheetGo').innerHTML=icon('route',16)+'导航到这里';
+  el('mapZoomIn').innerHTML=icon('plus',18);
+  el('mapZoomOut').innerHTML=icon('minus',18);
+  el('mapFit').innerHTML=icon('maximize',18);
+  el('mapEdit').innerHTML=icon('pencil',18);
+  el('mapAddNode').innerHTML=icon('plus',18);
+  el('mapAddBld').innerHTML=icon('landmark',18);
+  el('mapLinkNode').innerHTML=icon('link',18);
+  el('mapDrawLine').innerHTML=icon('line-seg',18);
+  el('mapDrawFree').innerHTML=icon('pencil',18);
+  el('btnSheetPos').innerHTML=icon('locate',15)+'精确摆放';
+  el('btnSheetEdit').innerHTML=icon('pencil',15)+'改名';
+  el('lanCopy').innerHTML=icon('download',13)+'复制';
+  el('lanClose').innerHTML=icon('x',13);
+  el('btnSheetDel').innerHTML=icon('trash-2',15)+'删除';
+  el('btnSavePoint').innerHTML=icon('map-pin',16)+'保存当前点位';
+  el('btnExportJSON').innerHTML=icon('download',15)+'导出 JSON';
+  el('btnExportCSV').innerHTML=icon('download',15)+'导出 CSV';
+  el('btnImportJSON').innerHTML=icon('upload',15)+'导入 JSON';
+  el('btnImportCSV').innerHTML=icon('upload',15)+'导入 CSV';
+  el('btnBackup').innerHTML=icon('upload',15)+'恢复升级前备份';
+  el('btnRestore').innerHTML=icon('refresh-cw',15)+'恢复演示数据';
+  el('btnAddEdge').innerHTML=icon('link',15)+'连接两点';
+
+  /* 手机网页版提示（仅局域网服务存在时显示；file:/GitHub Pages 不显示） */
+  (function(){
+    try{
+      if(location.protocol!=='http:') return;
+      if(location.hostname!=='localhost' && location.hostname!=='127.0.0.1') return;
+      fetch('/server-info').then(function(r){ return r.ok?r.json():null; }).then(function(d){
+        if(!d || !d.ips || !d.ips.length || !d.port) return;
+        var url='http://'+d.ips[0]+':'+d.port+'/';
+        el('lanUrl').textContent=url;
+        el('lanBar').style.display='block';
+        el('lanCopy').onclick=function(){ copyText(url); };
+        el('lanClose').onclick=function(){ el('lanBar').style.display='none'; };
+      }).catch(function(){ });
+    }catch(e){ }
+  })();
+
+  /* 底栏导航 */
+  var navs=document.querySelectorAll('#bottombar .nav-item');
+  for(var i=0;i<navs.length;i++){
+    (function(btn){
+      btn.addEventListener('click',function(){
+        var v=btn.dataset.nav;
+        showView(v);
+      });
+    })(navs[i]);
+  }
+  /* 首页 */
+  el('searchInput').addEventListener('input',renderHome);
+  el('btnWpRoute').addEventListener('click',openWaypoints);
+  el('originSelect').addEventListener('change',function(e){
+    S.originId=e.target.value||'';
+    try{ localStorage.setItem(ORIGIN_KEY, S.originId); }catch(e2){}
+    toast(S.originId ? ('出发点已设为「'+nodeById(S.originId).name+'」') : '出发点已重置为默认（朝歌门）');
+    renderHome();
+  });
+  el('chipRow').addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(!c) return;
+    S.catFilter=c.dataset.cat; renderChips(); renderHome();
+  });
+  el('destList').addEventListener('click',function(e){
+    var card=e.target.closest('.dest-card'); if(!card) return;
+    if(setTarget(card.dataset.id)) showView('map');
+  });
+  /* 地图 */
+  var cv=el('mapCanvas');
+  var mdown=null, moved=0;
+  var pointers=new Map(), pinch=null;
+  M.editOn=false; M.editDrag=null; M.editStart=null; M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.sheetId=null; M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freeOn=false; M.freePts=[];
+  function editHit(mx,my){
+    var best=null,bd=24;
+    for(var id in M.hit){ var d=Math.hypot(M.hit[id][0]-mx,M.hit[id][1]-my); if(d<bd){bd=d;best=id;} }
+    return best;
+  }
+  function s2ll(sx,sy){
+    var wx=(sx-M.ox)/M.scale, wy=(sy-M.oy)/M.scale;
+    var kx=111320*Math.cos(rad(M.geo.midLat));
+    return {lat:M.geo.lat0-wy/111320, lng:M.geo.lng0+wx/kx};
+  }
+  function addNodeAt(){
+    showModal('添加建筑 / 出入口',
+      '<div class="form-row"><input class="ipt" id="modalInput" placeholder="名称，如：实训中心"></div>'+
+      '<div class="form-row2"><select class="sel" id="modalSelType"><option value="building">建筑</option><option value="entry">出入口</option></select>'+
+      '<select class="sel" id="modalSelCat"><option value="other">通用</option><option value="teach">教学</option><option value="life">生活</option><option value="sport">运动</option></select></div>'+
+      '<div style="font-size:12px;color:#7a8ba6">添加后点位出现在地图中心，可用拖动或「精确摆放」调整</div>',
+      [
+        {label:'取消', cls:'btn-ghost'},
+        {label:'添加', cls:'btn', onClick:function(){
+          var name=(el('modalInput').value||'').trim()||'新点位';
+          var type=el('modalSelType').value||'building';
+          var cat=el('modalSelCat').value||'other';
+          if(type==='entry') cat='entry';
+          var id='u'+Date.now().toString(36);
+          S.data.nodes.push({id:id,name:name,type:type,category:cat,lat:M.geo.lat0,lng:M.geo.lng0,desc:''});
+          save(); computeGeo(); if(M.editOn) fitMap(); refreshAll();
+          toast('已添加「'+name+'」，可拖动到目标位置');
+        }}
+      ]);
+    var inp=el('modalInput'); if(inp) inp.focus();
+  }
+  function addQuickPath(mx,my){
+    var ll=s2ll(mx,my);
+    var n=1; S.data.nodes.forEach(function(x){ if(x.type==='path') n++; });
+    var id='u'+Date.now().toString(36)+Math.floor(Math.random()*1000);
+    S.data.nodes.push({id:id,name:'路径点'+n,type:'path',category:'other',lat:+ll.lat.toFixed(7),lng:+ll.lng.toFixed(7),desc:''});
+    save(); refreshAll();
+    toast('已添加「路径点'+n+'」（'+S.data.nodes.length+'点位）');
+  }
+  function editLinkPick(id2){
+    if(!M.linkFrom){ M.linkFrom=id2; M.linkChain=[id2]; toast('已选「'+(nodeById(id2)||{}).name+'」，沿路连续点击即可画线；点回链首可闭合'); }
+    else if(M.linkFrom===id2){ M.linkFrom=null; M.linkChain=[]; toast('路线链已结束'); }
+    else if(M.linkChain && M.linkChain.length>1 && id2===M.linkChain[0]){
+      var a0=M.linkFrom,b0=id2,ex0=false;
+      S.data.edges.forEach(function(ed){ if((ed[0]===a0&&ed[1]===b0)||(ed[0]===b0&&ed[1]===a0)) ex0=true; });
+      if(!ex0){ S.data.edges.push([a0,b0]); save(); }
+      M.linkFrom=null; M.linkChain=[];
+      toast('路线链已闭合结束');
+    }
+    else{
+      var a=M.linkFrom,b=id2,exists=false;
+      S.data.edges.forEach(function(ed){ if((ed[0]===a&&ed[1]===b)||(ed[0]===b&&ed[1]===a)) exists=true; });
+      if(exists) toast('与「'+(nodeById(b)||{}).name+'」已相连，继续下一段');
+      else{ S.data.edges.push([a,b]); save(); toast('已连线 '+(nodeById(a)||{}).name+' — '+(nodeById(b)||{}).name); }
+      M.linkFrom=id2; M.linkChain.push(id2);
+    }
+  }
+  function pathNodeCount(){ var n=1; S.data.nodes.forEach(function(x){ if(x.type==='path') n++; }); return n; }
+  function ensurePathNode(ll){
+    var n=pathNodeCount();
+    var id='u'+Date.now().toString(36)+Math.floor(Math.random()*1000);
+    S.data.nodes.push({id:id,name:'路径点'+n,type:'path',category:'other',lat:+ll.lat.toFixed(7),lng:+ll.lng.toFixed(7),desc:''});
+    return id;
+  }
+  function hasEdge(a,b){
+    var ex=false;
+    S.data.edges.forEach(function(ed){ if((ed[0]===a&&ed[1]===b)||(ed[0]===b&&ed[1]===a)) ex=true; });
+    return ex;
+  }
+  function commitEdge(a,b){
+    if(!a||!b||a===b) return false;
+    if(hasEdge(a,b)) return false;
+    S.data.edges.push([a,b]);
+    return true;
+  }
+  function lineTap(mx,my,hitId){
+    var id, isNew=false;
+    if(hitId){ id=hitId; }
+    else{ id=ensurePathNode(s2ll(mx,my)); isNew=true; }
+    var name=(nodeById(id)||{}).name||id;
+    if(!M.lineFrom){
+      M.lineFrom=id;
+      toast(isNew?('已落点「'+name+'」，点击下一点画直线'):'已选「'+name+'」，点击下一点画直线');
+      refreshAll();
+      return;
+    }
+    if(M.lineFrom===id){ M.lineFrom=null; toast('直线连线已断开'); refreshAll(); return; }
+    var aName=(nodeById(M.lineFrom)||{}).name||M.lineFrom;
+    if(commitEdge(M.lineFrom,id)){ save(); toast('已连直线 '+aName+' — '+name+'（已保存，可导航）'); }
+    else toast('两点间已有连线，继续选下一点');
+    M.lineFrom=id;
+    refreshAll();
+  }
+  function simplifyPts(pts){
+    if(pts.length<3) return pts;
+    var keep=[pts[0]];
+    for(var i=1;i<pts.length-1;i++){
+      var a=keep[keep.length-1], b=pts[i], c=pts[i+1];
+      var b1=Math.atan2(b.y-a.y,b.x-a.x), b2=Math.atan2(c.y-b.y,c.x-b.x);
+      var d=Math.abs(b1-b2); if(d>Math.PI) d=Math.PI*2-d;
+      if(d>0.21) keep.push(b);
+    }
+    keep.push(pts[pts.length-1]);
+    return keep;
+  }
+  function finishFreeDraw(){
+    M.freeOn=false;
+    var pts=M.freePts; M.freePts=[];
+    if(!pts||pts.length<2){ toast('划线太短，已取消'); refreshAll(); return; }
+    pts=simplifyPts(pts);
+    var ids=[];
+    for(var i=0;i<pts.length;i++){
+      var hit=editHit(pts[i].x,pts[i].y);
+      if(hit){ ids.push(hit); }
+      else{ ids.push(ensurePathNode(s2ll(pts[i].x,pts[i].y))); }
+    }
+    var seq=[ids[0]];
+    for(var j=1;j<ids.length;j++){ if(ids[j]!==seq[seq.length-1]) seq.push(ids[j]); }
+    if(seq.length<2){ toast('划线太短，已取消'); refreshAll(); return; }
+    var added=0;
+    for(var k=1;k<seq.length;k++){ if(commitEdge(seq[k-1],seq[k])) added++; }
+    save(); refreshAll();
+    toast('手绘路线已保存：新增 '+added+' 段连线，导航将自动沿此路线规划');
+  }
+  function editTap(e){
+    var cv=el('mapCanvas');
+    var rect=cv.getBoundingClientRect();
+    var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    var hit=editHit(mx,my);
+    if(M.editOn && M.addArmed){
+      if(!hit){ addQuickPath(mx,my); return; }
+      toast('该处附近已有点位'); return;
+    }
+    if(M.editOn && M.linkMode){
+      if(!hit){ toast('连线模式：请点击点位'); return; }
+      editLinkPick(hit);
+      return;
+    }
+    if(M.editOn && M.lineMode){
+      lineTap(mx,my,hit);
+      return;
+    }
+    mapTap(e);
+  }
+  function setEdit(on){
+    if(USER_MODE){ toast('当前为用户版，编辑功能已关闭'); return; }
+    M.editOn=on;
+    el('editBar').style.display=on?'flex':'none';
+    el('mapEdit').classList.toggle('active',on);
+    el('mapInfo').style.display=on?'none':'';
+    M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.editDrag=null;
+    M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freeOn=false; M.freePts=[];
+    el('mapAddNode').classList.remove('active'); el('mapLinkNode').classList.remove('active');
+    el('mapDrawLine').classList.remove('active'); el('mapDrawFree').classList.remove('active');
+    closeSheet();
+    toast(on?'编辑模式已开启：拖动点位调整位置':'已退出编辑模式');
+  }
+  function pinchBase(){
+    var arr=[]; pointers.forEach(function(v){ arr.push(v); });
+    if(arr.length<2) return;
+    var dx=arr[1].x-arr[0].x, dy=arr[1].y-arr[0].y;
+    pinch={ d0:Math.max(20,Math.sqrt(dx*dx+dy*dy)), s0:M.scale, mx0:(arr[0].x+arr[1].x)/2, my0:(arr[0].y+arr[1].y)/2, ox0:M.ox, oy0:M.oy };
+    mdown=null;
+  }
+  var lastTap={t:0,x:0,y:0};
+  var vel={x:0,y:0,t:0,lx:0,ly:0};
+  function cancelAnim(){ RENDER.anim=null; RENDER.fling=null; }
+  window.__mapDbg=function(){ return {pointers:pointers.size, moved:moved, pinch:!!pinch, mdown:!!mdown, tapT:lastTap.t}; };
+  cv.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    cancelAnim();
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      if(M.editOn){
+        var r0=cv.getBoundingClientRect();
+        var h0=editHit(e.clientX-r0.left, e.clientY-r0.top);
+        if(M.freeMode){
+          M.freeOn=true; M.freePts=[{x:e.clientX-r0.left,y:e.clientY-r0.top}]; mdown=null;
+          try{cv.setPointerCapture(e.pointerId);}catch(err){} return;
+        }
+        if(h0 && !M.addArmed){ M.editDrag=h0; M.editStart={x:e.clientX,y:e.clientY}; mdown=null; try{cv.setPointerCapture(e.pointerId);}catch(err){} return; }
+      }
+      mdown={x:e.clientX,y:e.clientY,ox:M.ox,oy:M.oy,t:Date.now()}; moved=0;
+      vel={x:0,y:0,t:Date.now(),lx:e.clientX,ly:e.clientY};
+    }
+    else { if(M.editDrag){ M.editDrag=null; M.editStart=null; } pinchBase(); }
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(M.freeOn && pointers.size===1){
+      var rf1=cv.getBoundingClientRect();
+      var px=e.clientX-rf1.left, py=e.clientY-rf1.top;
+      var lp=M.freePts[M.freePts.length-1];
+      if(!lp || Math.hypot(px-lp.x, py-lp.y)>=26){ M.freePts.push({x:px,y:py}); requestRender(); }
+      return;
+    }
+    if(M.editDrag && pointers.size===1){
+      var r1=cv.getBoundingClientRect();
+      var ll=s2ll(e.clientX-r1.left, e.clientY-r1.top);
+      var dn=nodeById(M.editDrag);
+      if(dn){ dn.lat=+ll.lat.toFixed(7); dn.lng=+ll.lng.toFixed(7); requestRender(); }
+      return;
+    }
+    if(pointers.size===1 && mdown){
+      var dx=e.clientX-mdown.x, dy=e.clientY-mdown.y;
+      moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+      M.ox=mdown.ox+dx; M.oy=mdown.oy+dy;
+      clampView();
+      var now=Date.now(), dt=now-vel.t;
+      if(dt>=8){
+        vel.x=(e.clientX-vel.lx)/dt; vel.y=(e.clientY-vel.ly)/dt;
+        vel.t=now; vel.lx=e.clientX; vel.ly=e.clientY;
+      }
+      requestRender();
+    } else if(pointers.size>=2 && pinch){
+      var arr=[]; pointers.forEach(function(v){ arr.push(v); });
+      var dx2=arr[1].x-arr[0].x, dy2=arr[1].y-arr[0].y;
+      var d=Math.max(20,Math.sqrt(dx2*dx2+dy2*dy2));
+      var ratio=d/pinch.d0;
+      var ns=Math.max(M.minS, Math.min(M.maxS, pinch.s0*ratio));
+      var r=ns/pinch.s0;
+      var mx=(arr[0].x+arr[1].x)/2, my=(arr[0].y+arr[1].y)/2;
+      var rect=cv.getBoundingClientRect();
+      M.scale=ns;
+      M.ox=(mx-rect.left)-(pinch.mx0-rect.left-pinch.ox0)*r;
+      M.oy=(my-rect.top)-(pinch.my0-rect.top-pinch.oy0)*r;
+      clampView();
+      moved=99;
+      requestRender();
+    }
+  });
+  cv.addEventListener('pointerup',function(e){
+    pointers.delete(e.pointerId);
+    if(M.freeOn && pointers.size===0){
+      finishFreeDraw();
+      return;
+    }
+    if(M.editDrag && pointers.size===0){
+      var dn2=nodeById(M.editDrag);
+      var mv=Math.hypot(e.clientX-(M.editStart?M.editStart.x:e.clientX), e.clientY-(M.editStart?M.editStart.y:e.clientY));
+      save(); M.editDrag=null; M.editStart=null;
+      if(dn2){
+        if(M.linkMode){ editLinkPick(dn2.id); }
+        else if(M.lineMode && mv<8){ lineTap(0,0,dn2.id); }
+        else if(mv<8){ openSheet(dn2); }
+        else { toast('已保存「'+dn2.name+'」位置'); }
+      }
+      requestRender();
+      return;
+    }
+    if(pointers.size===1){
+      var rest=null; pointers.forEach(function(v){ rest=v; });
+      mdown={x:rest.x,y:rest.y,ox:M.ox,oy:M.oy,t:Date.now()}; moved=99;
+      pinch=null;
+    } else if(pointers.size===0){
+      var tap=(pinch===null && moved<8 && mdown && Date.now()-mdown.t<500);
+      pinch=null;
+      var pe=mdown; mdown=null;
+      if(tap && pe){
+        var now2=Date.now();
+        var isDbl=(now2-lastTap.t)<320 && Math.hypot(e.clientX-lastTap.x, e.clientY-lastTap.y)<28;
+        if(isDbl){
+          lastTap.t=0;
+          var rc=cv.getBoundingClientRect();
+          if(M.scale>=M.maxS*0.92) zoomAnimate(M.fitScale/M.scale, null, null, 260);
+          else zoomAnimate(2, e.clientX-rc.left, e.clientY-rc.top, 220);
+        }else{
+          lastTap={t:now2,x:e.clientX,y:e.clientY};
+          editTap(e);
+        }
+      } else if(moved>=8 && (Date.now()-vel.t)<90 && (Math.abs(vel.x)>0.06 || Math.abs(vel.y)>0.06)){
+        RENDER.fling={vx:Math.max(-1.6,Math.min(1.6,vel.x)), vy:Math.max(-1.6,Math.min(1.6,vel.y)), last:performance.now()};
+        requestRender();
+      }
+    }
+  });
+  cv.addEventListener('pointercancel',function(e){ pointers.delete(e.pointerId); pinch=null; mdown=null; });
+  cv.addEventListener('wheel',function(e){
+    e.preventDefault();
+    cancelAnim();
+    var rect=cv.getBoundingClientRect();
+    zoomAt(Math.pow(1.0016, -e.deltaY), e.clientX-rect.left, e.clientY-rect.top);
+  },{passive:false});
+  el('mapEdit').addEventListener('click',function(){ setEdit(!M.editOn); });
+  el('mapAddNode').addEventListener('click',function(){
+    if(M.addArmed){ M.addArmed=false; el('mapAddNode').classList.remove('active'); toast('已退出放置模式'); }
+    else{
+      M.addArmed=true; M.linkMode=false; M.linkFrom=null; M.linkChain=[];
+      M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freePts=[];
+      el('mapLinkNode').classList.remove('active'); el('mapAddNode').classList.add('active');
+      el('mapDrawLine').classList.remove('active'); el('mapDrawFree').classList.remove('active');
+      toast('放置模式：连续点击地图添加路径点（自动命名）；再点「＋」结束');
+    }
+  });
+  el('mapAddBld').addEventListener('click',function(){
+    M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[];
+    M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freePts=[];
+    el('mapAddNode').classList.remove('active'); el('mapLinkNode').classList.remove('active');
+    el('mapDrawLine').classList.remove('active'); el('mapDrawFree').classList.remove('active');
+    addNodeAt();
+  });
+  el('mapLinkNode').addEventListener('click',function(){
+    if(M.linkMode){ M.linkMode=false; M.linkFrom=null; M.linkChain=[]; el('mapLinkNode').classList.remove('active'); toast('已退出连线模式'); }
+    else{ M.linkMode=true; M.addArmed=false; M.linkFrom=null; M.linkChain=[]; M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freePts=[]; el('mapLinkNode').classList.add('active'); el('mapDrawLine').classList.remove('active'); el('mapDrawFree').classList.remove('active'); toast('连线模式：先点起点，再沿路连续点击画线；点回起点结束'); }
+  });
+  el('mapDrawLine').addEventListener('click',function(){
+    if(M.lineMode){ M.lineMode=false; M.lineFrom=null; el('mapDrawLine').classList.remove('active'); toast('已退出直线连线'); }
+    else{ M.lineMode=true; M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.freeMode=false; M.freeOn=false; M.freePts=[];
+      el('mapAddNode').classList.remove('active'); el('mapLinkNode').classList.remove('active'); el('mapDrawFree').classList.remove('active');
+      el('mapDrawLine').classList.add('active');
+      toast('直线连线：点第一点（空白处自动建点、已有点位自动吸附），再点第二点连成直线，可连续延伸；点回当前点断开；再点此按钮结束'); }
+  });
+  el('mapDrawFree').addEventListener('click',function(){
+    if(M.freeMode){ M.freeMode=false; M.freeOn=false; M.freePts=[]; el('mapDrawFree').classList.remove('active'); toast('已退出手绘模式'); }
+    else{ M.freeMode=true; M.freeOn=false; M.freePts=[]; M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.lineMode=false; M.lineFrom=null;
+      el('mapAddNode').classList.remove('active'); el('mapLinkNode').classList.remove('active'); el('mapDrawLine').classList.remove('active');
+      el('mapDrawFree').classList.add('active');
+      toast('手绘模式：在地图上按住并滑动画出路线，松手自动生成路径点与连线并保存，导航自动沿此路线走'); }
+  });
+  el('btnSheetEdit').addEventListener('click',function(){ var id=M.sheetId; closeSheet(); if(id) renameNode(id); });
+  el('btnSheetPos').addEventListener('click',function(){
+    var id2=M.sheetId; if(!id2) return; var n=nodeById(id2); if(!n) return;
+    var u=nodeUxy(n); closeSheet();
+    showModal('精确摆放 · '+n.name,
+      '<div class="form-row2"><input class="ipt" id="modalUx" value="'+(u.ux*100).toFixed(2)+'"><input class="ipt" id="modalUy" value="'+(u.uy*100).toFixed(2)+'"></div>'+
+      '<div style="font-size:12px;color:#7a8ba6">底图百分比坐标：横向 0(左)~100(右)、纵向 0(上)~100(下)，可输两位小数；对照卫星图建筑位置填写</div>',
+      [
+        {label:'取消', cls:'btn-ghost'},
+        {label:'定位', cls:'btn', onClick:function(){
+          var ux2=parseFloat(el('modalUx').value)/100, uy2=parseFloat(el('modalUy').value)/100;
+          if(isNaN(ux2)||isNaN(uy2)){ toast('坐标格式不正确'); return; }
+          ux2=Math.max(0.001,Math.min(0.999,ux2)); uy2=Math.max(0.001,Math.min(0.999,uy2));
+          var kx2=111320*Math.cos(rad(M.geo.midLat));
+          n.lng=+(M.geo.lng0+(ux2-0.5)*MAP_W_M/kx2).toFixed(7);
+          n.lat=+(M.geo.lat0-(uy2-0.5)*MAP_H_M/111320).toFixed(7);
+          save(); refreshAll(); toast('已定位「'+n.name+'」');
+        }}
+      ]);
+  });
+  el('btnSheetDel').addEventListener('click',function(){ var id=M.sheetId; closeSheet(); if(id) delNode(id); });
+  el('mapZoomIn').addEventListener('click',function(){ zoomAnimate(1.5, null, null, 190); });
+  el('mapZoomOut').addEventListener('click',function(){ zoomAnimate(1/1.5, null, null, 190); });
+  el('mapFit').addEventListener('click',function(){
+    if(S.route && S.route.length>1) fitRoute(); else fitMap(true);
+  });
+  el('btnSteps').addEventListener('click',showSteps);
+  el('btnClearRoute').addEventListener('click',function(){ clearRoute(); toast('已清除路线'); });
+  el('btnGoNav').addEventListener('click',openNavDialog);
+  /* 采点 */
+  el('btnSavePoint').addEventListener('click',savePoint);
+  /* 数据 */
+  el('btnAddEdge').addEventListener('click',addEdge);
+  el('btnExportJSON').addEventListener('click',exportJSON);
+  el('btnExportCSV').addEventListener('click',exportCSV);
+  el('btnImportJSON').addEventListener('click',function(){ el('fileJSON').click(); });
+  el('btnImportCSV').addEventListener('click',function(){ el('fileCSV').click(); });
+  el('btnBackup').innerHTML=icon('upload',15)+'恢复升级前备份';
+  el('btnBackup').addEventListener('click',function(){
+    var raw=null; try{ raw=localStorage.getItem('hbvtc-arnav-backup'); }catch(e){}
+    if(!raw){ toast('没有可恢复的备份'); return; }
+    var d=null; try{ d=JSON.parse(raw); }catch(e){}
+    if(!d || !d.nodes){ toast('备份已损坏'); return; }
+    showModal('恢复升级前备份','将当前数据替换为升级前的旧数据（'+d.nodes.length+'点位 / '+d.edges.length+'连线）。<br><b>注意</b>：恢复后再次打开应用仍会被新版数据替换；需要保留请立即到「数据」页导出 JSON。',[
+      {label:'取消', cls:'btn-ghost'},
+      {label:'恢复', cls:'btn', onClick:function(){
+        S.data=d; clearRoute(); save(); computeGeo(); if(M.editOn) fitMap(); refreshAll();
+        toast('已恢复升级前备份');
+      }}
+    ]);
+  });
+  el('btnRestore').addEventListener('click',restoreSeed);
+  el('fileJSON').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader(); r.onload=function(){ importJSON(r.result); }; r.readAsText(f,'utf-8');
+    e.target.value='';
+  });
+  el('fileCSV').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader(); r.onload=function(){ importCSV(r.result); }; r.readAsText(f,'utf-8');
+    e.target.value='';
+  });
+  /* 列表通用操作（删除/改名/断开） */
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('[data-act]'); if(!btn) return;
+    var act=btn.dataset.act;
+    if(act==='del-node') delNode(btn.dataset.id);
+    else if(act==='del-edge') delEdge(+btn.dataset.i);
+    else if(act==='rename') renameNode(btn.dataset.id);
+    else if(act==='view-track'){ S.viewTrack=S.tracks[+btn.dataset.i]||null; if(S.viewTrack){ showView('map'); toast('紫色虚线为该次步行轨迹'); } }
+    else if(act==='del-track'){ var ti=+btn.dataset.i; var tn=S.tracks[ti]; S.tracks.splice(ti,1); if(S.viewTrack===tn) S.viewTrack=null; saveTracks(); renderTracks(); updateMapInfo(); toast('已删除该条步行记录'); }
+  });
+  el('mask').addEventListener('click',function(e){ if(e.target===el('mask')) closeModal(); });
+  /* 方向传感器 */
+  if('ondeviceorientationabsolute' in window){
+    window.addEventListener('deviceorientationabsolute',function(e){
+      if(e.alpha!==null&&e.alpha!==undefined){ S.absOri=true; handleOrientation(e); }
+    });
+  }
+  window.addEventListener('deviceorientation',handleOrientation);
+
+  requestRender();
+}
+init();
+
+/* PWA：HTTPS / localhost 环境下注册离线缓存；APK（local.hbvtc）内禁用并清理 SW 缓存，
+   确保每次升级安装包后立即读到新版页面（旧 SW 缓存曾导致手机装新包仍显示旧版） */
+if(location.hostname==='local.hbvtc'){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      rs.forEach(function(r){ r.unregister(); });
+    }).catch(function(){});
+  }
+  if(window.caches && caches.keys){
+    caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+  }
+} else if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+
+/* 测试/联调钩子 */
+if(!USER_MODE){
+  window.App={
+    S:S, M:M, dist:dist, bearing:bearing, angDiff:angDiff,
+    shortestPath:shortestPath, setTarget:setTarget, clearRoute:clearRoute,
+    advanceSim:advanceSim, buildSeed:buildSeed, showView:showView,
+    effPos:effPos, routeRemain:routeRemain, exportCSV:exportCSV
+  };
+}
+</script>
+</body>
+</html>
