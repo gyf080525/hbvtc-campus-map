@@ -1,0 +1,17 @@
+{
+  "name": "鹤职院 AR 校园导航",
+  "short_name": "鹤职院导航",
+  "description": "鹤壁职业技术学院校园地图导航：34个目的地、路网路线规划、多站途经点、离线可用。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f9fd",
+  "theme_color": "#4a90d9",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
