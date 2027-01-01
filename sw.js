@@ -1,5 +1,5 @@
 /* 鹤职院校园导航 - Service Worker（离线缓存） */
-var CACHE = 'hbvtc-campus-nav-v41';
+var CACHE = 'hbvtc-campus-nav-v42';
 var CORE = [
   './',
   './index.html',
