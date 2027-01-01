@@ -94,6 +94,12 @@ body{
 #mapInfo .btn{padding:9px 12px;font-size:13px}
 #mapSheet{position:absolute;left:12px;right:12px;bottom:16px;border-radius:16px;padding:14px;z-index:6;display:none}
 #mapSheet.show{display:block}
+#segPanel{position:absolute;left:12px;right:12px;bottom:16px;border-radius:16px;padding:12px 14px;z-index:7;display:none}
+#segPanel.show{display:block}
+#segPanel .ipt{height:34px;font-size:13px;min-width:0}
+#segPanel .btn{padding:8px 10px;font-size:12.5px}
+#segPanel .btn-row{gap:6px;margin-top:6px}
+
 .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #sheetName{font-weight:700;font-size:15px}
 #sheetMeta{font-size:12px;color:var(--ink2);margin-bottom:10px;line-height:1.6}
@@ -185,7 +191,7 @@ body.ar-on #bottombar,body.ar-on #topbar{display:none}
         <div class="t2">鹤壁职业技术学院 · 校园地图与路线规划</div>
       </div>
     </div>
-    <span class="badge" id="demoBadge">第二版·沿白线规划</span>
+    <span class="badge" id="demoBadge">第三版·自动路网</span>
   </header>
 
   <!-- 首页 -->
@@ -232,6 +238,7 @@ body.ar-on #bottombar,body.ar-on #topbar{display:none}
         <button class="icon-btn" id="mapLinkNode" title="画路线（连线）"></button>
         <button class="icon-btn" id="mapDrawLine" title="直线连线（点两点）"></button>
         <button class="icon-btn" id="mapDrawFree" title="手绘划线（按住滑动）"></button>
+        <button class="icon-btn" id="mapSegEdit" title="线段编辑（点线选中，平移/旋转）">⇄</button>
       </div>
       <div id="mapInfo" class="glass">
         <div id="mapTargetLine">未选择目的地</div>
@@ -253,6 +260,32 @@ body.ar-on #bottombar,body.ar-on #topbar{display:none}
           <button class="btn btn-ghost" id="btnSheetPos"></button>
           <button class="btn btn-ghost" id="btnSheetEdit"></button>
           <button class="btn btn-danger" id="btnSheetDel"></button>
+        </div>
+      </div>
+      <div id="segPanel" class="glass">
+        <div class="sheet-head"><div id="segTitle">线段编辑</div><button class="icon-btn" id="btnSegClose" style="width:30px;height:30px">×</button></div>
+        <div id="segMeta" style="font-size:12px;color:var(--ink2)"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="segLeft">← 5m</button>
+          <button class="btn btn-ghost" id="segRight">→ 5m</button>
+          <button class="btn btn-ghost" id="segUp">↑ 5m</button>
+          <button class="btn btn-ghost" id="segDown">↓ 5m</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="segRotL">⟲ 5°</button>
+          <button class="btn btn-ghost" id="segRotR">⟳ 5°</button>
+          <button class="btn btn-ghost" id="segRotL90">⟲ 90°</button>
+          <button class="btn btn-ghost" id="segRotR90">⟳ 90°</button>
+        </div>
+        <div class="btn-row">
+          <input class="ipt" id="segDx" placeholder="水平位移(m)" style="width:88px" inputmode="decimal">
+          <input class="ipt" id="segDy" placeholder="垂直位移(m)" style="width:88px" inputmode="decimal">
+          <button class="btn" id="segApplyMove">位移</button>
+        </div>
+        <div class="btn-row">
+          <input class="ipt" id="segDeg" placeholder="旋转角度(°，顺为正)" style="width:150px" inputmode="decimal">
+          <button class="btn" id="segApplyRot">旋转</button>
+          <button class="btn btn-ghost" id="segDeselect">取消选择</button>
         </div>
       </div>
     </div>
@@ -450,110 +483,155 @@ var SEED = {
     {id:'hG4', name:'海棠园公寓4号楼', type:'building', cat:'life', ux:0.1483, uy:0.6300},
     {id:'hG5', name:'海棠园公寓5号楼', type:'building', cat:'life', ux:0.1520, uy:0.5829},
     {id:'hC1', name:'海棠园餐厅', type:'building', cat:'life', ux:0.1511, uy:0.5113},
-    {id:'s1', name:'路口1', type:'path', cat:'other', ux:0.2900, uy:0.8912},
-    {id:'s2', name:'路口2', type:'path', cat:'other', ux:0.2859, uy:0.8120},
-    {id:'s3', name:'路口3', type:'path', cat:'other', ux:0.3004, uy:0.8106},
-    {id:'s4', name:'路口4', type:'path', cat:'other', ux:0.3294, uy:0.8159},
-    {id:'s5', name:'路口5', type:'path', cat:'other', ux:0.4540, uy:0.8992},
-    {id:'s6', name:'路口6', type:'path', cat:'other', ux:0.4880, uy:0.8789},
-    {id:'s7', name:'路口7', type:'path', cat:'other', ux:0.5040, uy:0.5069},
-    {id:'s8', name:'路口8', type:'path', cat:'other', ux:0.4993, uy:0.5838},
-    {id:'s9', name:'路口9', type:'path', cat:'other', ux:0.4238, uy:0.4897},
-    {id:'s10', name:'路口10', type:'path', cat:'other', ux:0.3502, uy:0.4962},
-    {id:'s11', name:'路口11', type:'path', cat:'other', ux:0.3662, uy:0.5175},
-    {id:'s12', name:'路口12', type:'path', cat:'other', ux:0.4238, uy:0.6875},
-    {id:'s13', name:'路口13', type:'path', cat:'other', ux:0.4191, uy:0.7153},
-    {id:'s14', name:'路口14', type:'path', cat:'other', ux:0.3974, uy:0.7667},
-    {id:'s15', name:'路口15', type:'path', cat:'other', ux:0.3804, uy:0.7880},
-    {id:'s16', name:'路口16', type:'path', cat:'other', ux:0.3644, uy:0.7325},
-    {id:'s17', name:'路口17', type:'path', cat:'other', ux:0.3426, uy:0.7185},
-    {id:'s18', name:'路口18', type:'path', cat:'other', ux:0.3389, uy:0.6907},
-    {id:'s19', name:'路口19', type:'path', cat:'other', ux:0.3502, uy:0.6651},
-    {id:'s20', name:'路口20', type:'path', cat:'other', ux:0.3540, uy:0.6373},
-    {id:'s21', name:'路口21', type:'path', cat:'other', ux:0.3436, uy:0.5817},
-    {id:'s22', name:'路口22', type:'path', cat:'other', ux:0.1624, uy:0.5453},
-    {id:'s23', name:'路口23', type:'path', cat:'other', ux:0.1709, uy:0.5721},
-    {id:'s24', name:'路口24', type:'path', cat:'other', ux:0.1652, uy:0.6833},
-    {id:'s25', name:'路口25', type:'path', cat:'other', ux:0.1709, uy:0.7945},
-    {id:'s26', name:'路口26', type:'path', cat:'other', ux:0.2086, uy:0.5421},
-    {id:'s27', name:'路口27', type:'path', cat:'other', ux:0.2294, uy:0.5272},
-    {id:'s28', name:'路口28', type:'path', cat:'other', ux:0.2341, uy:0.4994},
-    {id:'s29', name:'路口29', type:'path', cat:'other', ux:0.2643, uy:0.3295},
-    {id:'s30', name:'路口30', type:'path', cat:'other', ux:0.3644, uy:0.3796},
-    {id:'s31', name:'路口31', type:'path', cat:'other', ux:0.3955, uy:0.3689},
-    {id:'s32', name:'路口32', type:'path', cat:'other', ux:0.4436, uy:0.3593},
-    {id:'s33', name:'路口33', type:'path', cat:'other', ux:0.4455, uy:0.3069},
-    {id:'s34', name:'路口34', type:'path', cat:'other', ux:0.4332, uy:0.2823},
-    {id:'s35', name:'路口35', type:'path', cat:'other', ux:0.2426, uy:0.3732},
-    {id:'s36', name:'路口36', type:'path', cat:'other', ux:0.1935, uy:0.3721},
-    {id:'s37', name:'路口37', type:'path', cat:'other', ux:0.1700, uy:0.3807},
-    {id:'s38', name:'路口38', type:'path', cat:'other', ux:0.0935, uy:0.3689},
-    {id:'s39', name:'路口39', type:'path', cat:'other', ux:0.1379, uy:0.3668},
-    {id:'s40', name:'路口40', type:'path', cat:'other', ux:0.1435, uy:0.3390},
-    {id:'s41', name:'路口41', type:'path', cat:'other', ux:0.1435, uy:0.3112},
-    {id:'s42', name:'路口42', type:'path', cat:'other', ux:0.2643, uy:0.3841},
-    {id:'s43', name:'路口43', type:'path', cat:'other', ux:0.2615, uy:0.2729},
-    {id:'s44', name:'路口44', type:'path', cat:'other', ux:0.2426, uy:0.2547},
-    {id:'s45', name:'路口45', type:'path', cat:'other', ux:0.2351, uy:0.2280},
-    {id:'s46', name:'路口46', type:'path', cat:'other', ux:0.2473, uy:0.2034},
-    {id:'s47', name:'路口47', type:'path', cat:'other', ux:0.2719, uy:0.1980},
-    {id:'s48', name:'路口48', type:'path', cat:'other', ux:0.2964, uy:0.2055},
-    {id:'s49', name:'路口49', type:'path', cat:'other', ux:0.3049, uy:0.2323},
-    {id:'s50', name:'路口50', type:'path', cat:'other', ux:0.3021, uy:0.2601},
-    {id:'s51', name:'路口51', type:'path', cat:'other', ux:0.2785, uy:0.2686},
-    {id:'s52', name:'路口52', type:'path', cat:'other', ux:0.2983, uy:0.2943},
-    {id:'s53', name:'路口53', type:'path', cat:'other', ux:0.2974, uy:0.3777},
-    {id:'s54', name:'路口54', type:'path', cat:'other', ux:0.3360, uy:0.2665},
-    {id:'s55', name:'路口55', type:'path', cat:'other', ux:0.3483, uy:0.2419},
-    {id:'s56', name:'路口56', type:'path', cat:'other', ux:0.4965, uy:0.2440},
-    {id:'s57', name:'路口57', type:'path', cat:'other', ux:0.5210, uy:0.2376},
-    {id:'s58', name:'路口58', type:'path', cat:'other', ux:0.3559, uy:0.2141},
-    {id:'s59', name:'路口59', type:'path', cat:'other', ux:0.3153, uy:0.0751},
-    {id:'s60', name:'路口60', type:'path', cat:'other', ux:0.1926, uy:0.0858},
-    {id:'s61', name:'路口61', type:'path', cat:'other', ux:0.1775, uy:0.1082},
-    {id:'s62', name:'路口62', type:'path', cat:'other', ux:0.2190, uy:0.2098},
-    {id:'s63', name:'路口63', type:'path', cat:'other', ux:0.1445, uy:0.2087},
-    {id:'s64', name:'路口64', type:'path', cat:'other', ux:0.1143, uy:0.1179},
-    {id:'s65', name:'路口65', type:'path', cat:'other', ux:0.0473, uy:0.1916},
-    {id:'s66', name:'路口66', type:'path', cat:'other', ux:0.0435, uy:0.1638},
-    {id:'s67', name:'路口67', type:'path', cat:'other', ux:0.1313, uy:0.0901},
-    {id:'s68', name:'路口68', type:'path', cat:'other', ux:0.0879, uy:0.0623},
-    {id:'s69', name:'路口69', type:'path', cat:'other', ux:0.0633, uy:0.0591},
-    {id:'s70', name:'路口70', type:'path', cat:'other', ux:0.4606, uy:0.0484},
-    {id:'s71', name:'路口71', type:'path', cat:'other', ux:0.4625, uy:0.1606},
-    {id:'s72', name:'路口72', type:'path', cat:'other', ux:0.4474, uy:0.1831},
-    {id:'s73', name:'路口201', type:'path', cat:'other', ux:0.3975, uy:0.5493},
-    {id:'s74', name:'路口202', type:'path', cat:'other', ux:0.4201, uy:0.3662},
-    {id:'s75', name:'路口203', type:'path', cat:'other', ux:0.4344, uy:0.3310},
-    {id:'s76', name:'路口204', type:'path', cat:'other', ux:0.1230, uy:0.1714},
-    {id:'s77', name:'路口205', type:'path', cat:'other', ux:0.2725, uy:0.3803},
-    {id:'s78', name:'路口206', type:'path', cat:'other', ux:0.2623, uy:0.3662},
-    {id:'s79', name:'路口207', type:'path', cat:'other', ux:0.3525, uy:0.1972},
-    {id:'s80', name:'路口208', type:'path', cat:'other', ux:0.3811, uy:0.1925},
-    {id:'s81', name:'路口209', type:'path', cat:'other', ux:0.1352, uy:0.1127},
-    {id:'s82', name:'路口210', type:'path', cat:'other', ux:0.3504, uy:0.0892},
+    {id:'t1', name:'H1×V1', type:'path', cat:'other', ux:0.0550, uy:0.0820},
+    {id:'t2', name:'H1×V2', type:'path', cat:'other', ux:0.1700, uy:0.0820},
+    {id:'t3', name:'H1×V3', type:'path', cat:'other', ux:0.2650, uy:0.0820},
+    {id:'t4', name:'H1×V4', type:'path', cat:'other', ux:0.3000, uy:0.0820},
+    {id:'t5', name:'H1×V5', type:'path', cat:'other', ux:0.4270, uy:0.0820},
+    {id:'t6', name:'H1×V6', type:'path', cat:'other', ux:0.4570, uy:0.0820},
+    {id:'t7', name:'H1×V7', type:'path', cat:'other', ux:0.4990, uy:0.0820},
+    {id:'t8', name:'H1×V8', type:'path', cat:'other', ux:0.5320, uy:0.0820},
+    {id:'t9', name:'H2×V1', type:'path', cat:'other', ux:0.0550, uy:0.2060},
+    {id:'t10', name:'H2×V2', type:'path', cat:'other', ux:0.1700, uy:0.2060},
+    {id:'t11', name:'H2×V3', type:'path', cat:'other', ux:0.2650, uy:0.2060},
+    {id:'t12', name:'H2×V4', type:'path', cat:'other', ux:0.3000, uy:0.2060},
+    {id:'t13', name:'H2×V5', type:'path', cat:'other', ux:0.4270, uy:0.2060},
+    {id:'t14', name:'H2×V6', type:'path', cat:'other', ux:0.4570, uy:0.2060},
+    {id:'t15', name:'H2×V7', type:'path', cat:'other', ux:0.4990, uy:0.2060},
+    {id:'t16', name:'H2×V8', type:'path', cat:'other', ux:0.5320, uy:0.2060},
+    {id:'t17', name:'H3×V1', type:'path', cat:'other', ux:0.0550, uy:0.2360},
+    {id:'t18', name:'H3×V2', type:'path', cat:'other', ux:0.1700, uy:0.2360},
+    {id:'t19', name:'H3×V3', type:'path', cat:'other', ux:0.2650, uy:0.2360},
+    {id:'t20', name:'H3×V4', type:'path', cat:'other', ux:0.3000, uy:0.2360},
+    {id:'t21', name:'H3×V5', type:'path', cat:'other', ux:0.4270, uy:0.2360},
+    {id:'t22', name:'H3×V6', type:'path', cat:'other', ux:0.4570, uy:0.2360},
+    {id:'t23', name:'H3×V7', type:'path', cat:'other', ux:0.4990, uy:0.2360},
+    {id:'t24', name:'H3×V8', type:'path', cat:'other', ux:0.5320, uy:0.2360},
+    {id:'t25', name:'H4×V1', type:'path', cat:'other', ux:0.0550, uy:0.3710},
+    {id:'t26', name:'H4×V2', type:'path', cat:'other', ux:0.1700, uy:0.3710},
+    {id:'t27', name:'H4×V3', type:'path', cat:'other', ux:0.2650, uy:0.3710},
+    {id:'t28', name:'H4×V4', type:'path', cat:'other', ux:0.3000, uy:0.3710},
+    {id:'t29', name:'H4×V5', type:'path', cat:'other', ux:0.4270, uy:0.3710},
+    {id:'t30', name:'H4×V6', type:'path', cat:'other', ux:0.4570, uy:0.3710},
+    {id:'t31', name:'H4×V7', type:'path', cat:'other', ux:0.4990, uy:0.3710},
+    {id:'t32', name:'H4×V8', type:'path', cat:'other', ux:0.5320, uy:0.3710},
+    {id:'t33', name:'H5×V1', type:'path', cat:'other', ux:0.0550, uy:0.4600},
+    {id:'t34', name:'H5×V2', type:'path', cat:'other', ux:0.1700, uy:0.4600},
+    {id:'t35', name:'H5×V3', type:'path', cat:'other', ux:0.2650, uy:0.4600},
+    {id:'t36', name:'H5×V4', type:'path', cat:'other', ux:0.3000, uy:0.4600},
+    {id:'t37', name:'H5×V5', type:'path', cat:'other', ux:0.4270, uy:0.4600},
+    {id:'t38', name:'H5×V6', type:'path', cat:'other', ux:0.4570, uy:0.4600},
+    {id:'t39', name:'H5×V7', type:'path', cat:'other', ux:0.4990, uy:0.4600},
+    {id:'t40', name:'H5×V8', type:'path', cat:'other', ux:0.5320, uy:0.4600},
+    {id:'t41', name:'H6×V1', type:'path', cat:'other', ux:0.0550, uy:0.4960},
+    {id:'t42', name:'H6×V2', type:'path', cat:'other', ux:0.1700, uy:0.4960},
+    {id:'t43', name:'H6×V3', type:'path', cat:'other', ux:0.2650, uy:0.4960},
+    {id:'t44', name:'H6×V4', type:'path', cat:'other', ux:0.3000, uy:0.4960},
+    {id:'t45', name:'H6×V5', type:'path', cat:'other', ux:0.4270, uy:0.4960},
+    {id:'t46', name:'H6×V6', type:'path', cat:'other', ux:0.4570, uy:0.4960},
+    {id:'t47', name:'H6×V7', type:'path', cat:'other', ux:0.4990, uy:0.4960},
+    {id:'t48', name:'H6×V8', type:'path', cat:'other', ux:0.5320, uy:0.4960},
+    {id:'t49', name:'H7×V1', type:'path', cat:'other', ux:0.0550, uy:0.5460},
+    {id:'t50', name:'H7×V2', type:'path', cat:'other', ux:0.1700, uy:0.5460},
+    {id:'t51', name:'H7×V3', type:'path', cat:'other', ux:0.2650, uy:0.5460},
+    {id:'t52', name:'H7×V4', type:'path', cat:'other', ux:0.3000, uy:0.5460},
+    {id:'t53', name:'H7×V5', type:'path', cat:'other', ux:0.4270, uy:0.5460},
+    {id:'t54', name:'H7×V6', type:'path', cat:'other', ux:0.4570, uy:0.5460},
+    {id:'t55', name:'H7×V7', type:'path', cat:'other', ux:0.4990, uy:0.5460},
+    {id:'t56', name:'H7×V8', type:'path', cat:'other', ux:0.5320, uy:0.5460},
+    {id:'t57', name:'H8×V1', type:'path', cat:'other', ux:0.0550, uy:0.8760},
+    {id:'t58', name:'H8×V2', type:'path', cat:'other', ux:0.1700, uy:0.8760},
+    {id:'t59', name:'H8×V3', type:'path', cat:'other', ux:0.2650, uy:0.8760},
+    {id:'t60', name:'H8×V4', type:'path', cat:'other', ux:0.3000, uy:0.8760},
+    {id:'t61', name:'H8×V5', type:'path', cat:'other', ux:0.4270, uy:0.8760},
+    {id:'t62', name:'H8×V6', type:'path', cat:'other', ux:0.4570, uy:0.8760},
+    {id:'t63', name:'H8×V7', type:'path', cat:'other', ux:0.4990, uy:0.8760},
+    {id:'t64', name:'H8×V8', type:'path', cat:'other', ux:0.5320, uy:0.8760},
+    {id:'t65', name:'H9×V1', type:'path', cat:'other', ux:0.0550, uy:0.9140},
+    {id:'t66', name:'H9×V2', type:'path', cat:'other', ux:0.1700, uy:0.9140},
+    {id:'t67', name:'H9×V3', type:'path', cat:'other', ux:0.2650, uy:0.9140},
+    {id:'t68', name:'H9×V4', type:'path', cat:'other', ux:0.3000, uy:0.9140},
+    {id:'t69', name:'H9×V5', type:'path', cat:'other', ux:0.4270, uy:0.9140},
+    {id:'t70', name:'H9×V6', type:'path', cat:'other', ux:0.4570, uy:0.9140},
+    {id:'t71', name:'H9×V7', type:'path', cat:'other', ux:0.4990, uy:0.9140},
+    {id:'t72', name:'H9×V8', type:'path', cat:'other', ux:0.5320, uy:0.9140},
+    {id:'t73', name:'H10×V1', type:'path', cat:'other', ux:0.0550, uy:0.9440},
+    {id:'t74', name:'H10×V2', type:'path', cat:'other', ux:0.1700, uy:0.9440},
+    {id:'t75', name:'H10×V3', type:'path', cat:'other', ux:0.2650, uy:0.9440},
+    {id:'t76', name:'H10×V4', type:'path', cat:'other', ux:0.3000, uy:0.9440},
+    {id:'t77', name:'H10×V5', type:'path', cat:'other', ux:0.4270, uy:0.9440},
+    {id:'t78', name:'H10×V6', type:'path', cat:'other', ux:0.4570, uy:0.9440},
+    {id:'t79', name:'H10×V7', type:'path', cat:'other', ux:0.4990, uy:0.9440},
+    {id:'t80', name:'H10×V8', type:'path', cat:'other', ux:0.5320, uy:0.9440},
+    {id:'t81', name:'朝歌门（南门路口', type:'path', cat:'other', ux:0.2700, uy:0.9440},
+    {id:'t82', name:'朝歌门广场路口', type:'path', cat:'other', ux:0.2650, uy:0.9182},
+    {id:'t83', name:'知行广场路口', type:'path', cat:'other', ux:0.2650, uy:0.7412},
+    {id:'t84', name:'自强广场路口', type:'path', cat:'other', ux:0.2650, uy:0.2258},
+    {id:'t85', name:'诚信广场路口', type:'path', cat:'other', ux:0.4270, uy:0.6589},
+    {id:'t86', name:'栖鹤广场路口', type:'path', cat:'other', ux:0.2650, uy:0.5100},
+    {id:'t87', name:'图书馆路口', type:'path', cat:'other', ux:0.3000, uy:0.8470},
+    {id:'t88', name:'拓新教学实训路口', type:'path', cat:'other', ux:0.1079, uy:0.2060},
+    {id:'t89', name:'拓新教学实训路口', type:'path', cat:'other', ux:0.1700, uy:0.1266},
+    {id:'t90', name:'拓新教学实训路口', type:'path', cat:'other', ux:0.0800, uy:0.0820},
+    {id:'t91', name:'自强教学楼1路口', type:'path', cat:'other', ux:0.2650, uy:0.1421},
+    {id:'t92', name:'力行教学实训路口', type:'path', cat:'other', ux:0.1032, uy:0.3710},
+    {id:'t93', name:'力行教学实训路口', type:'path', cat:'other', ux:0.1282, uy:0.3710},
+    {id:'t94', name:'力行教学实训路口', type:'path', cat:'other', ux:0.1700, uy:0.2897},
+    {id:'t95', name:'樱花园小操场路口', type:'path', cat:'other', ux:0.4570, uy:0.3307},
+    {id:'t96', name:'樱花园篮球场路口', type:'path', cat:'other', ux:0.4270, uy:0.3882},
+    {id:'t97', name:'诚信教学实训路口', type:'path', cat:'other', ux:0.4270, uy:0.7940},
+    {id:'t98', name:'诚信教学实训路口', type:'path', cat:'other', ux:0.4270, uy:0.7500},
+    {id:'t99', name:'诚信教学实训路口', type:'path', cat:'other', ux:0.4270, uy:0.6977},
+    {id:'t100', name:'诚信教学实训路口', type:'path', cat:'other', ux:0.4270, uy:0.6260},
+    {id:'t101', name:'诚信教学实训路口', type:'path', cat:'other', ux:0.4270, uy:0.5728},
+    {id:'t102', name:'诚信教学实训路口', type:'path', cat:'other', ux:0.4044, uy:0.5460},
+    {id:'t103', name:'樱花园公寓1路口', type:'path', cat:'other', ux:0.3803, uy:0.2060},
+    {id:'t104', name:'樱花园公寓2路口', type:'path', cat:'other', ux:0.4093, uy:0.0820},
+    {id:'t105', name:'樱花园餐厅路口', type:'path', cat:'other', ux:0.4857, uy:0.0820},
+    {id:'t106', name:'樱花园后勤综路口', type:'path', cat:'other', ux:0.4000, uy:0.2060},
+    {id:'t107', name:'海棠园公寓1路口', type:'path', cat:'other', ux:0.1700, uy:0.7968},
+    {id:'t108', name:'海棠园公寓2路口', type:'path', cat:'other', ux:0.1700, uy:0.7455},
+    {id:'t109', name:'海棠园公寓3路口', type:'path', cat:'other', ux:0.1700, uy:0.6963},
+    {id:'t110', name:'海棠园公寓4路口', type:'path', cat:'other', ux:0.1700, uy:0.6300},
+    {id:'t111', name:'海棠园公寓5路口', type:'path', cat:'other', ux:0.1700, uy:0.5829},
+    {id:'t112', name:'海棠园餐厅路口', type:'path', cat:'other', ux:0.1511, uy:0.4960},
   ],
   edges:[
-    ['bTS','s4'],['bTS','s5'],['dCG','gS'],['dCG','s1'],['dCX','tC4'],['dCX','s12'],
-    ['dQH','s10'],['dQH','s28'],['dQH','s29'],['dZQ','s47'],['dZX','s2'],['hC1','s22'],
-    ['hG1','s25'],['hG2','hG3'],['hG3','s24'],['hG4','hG5'],['hG5','s22'],['s73','tC5'],
-    ['s73','s21'],['s82','s59'],['s82','yG3'],['s74','tLD'],['s74','s30'],['s75','tSR'],
-    ['s75','s32'],['s76','tX2'],['s76','s66'],['s77','s30'],['s77','s29'],['s78','s29'],
-    ['s78','s35'],['s79','s80'],['s79','s58'],['s80','yG1'],['s81','s64'],['s81','s67'],
-    ['tC1','s15'],['tC2','s14'],['tC3','s12'],['tC5','s11'],['tC5','s12'],['tC6','s11'],
-    ['tL1','s38'],['tL2','s40'],['tL3','s41'],['tLD','s31'],['tSR','s33'],['tSR','s31'],
-    ['tX1','s63'],['tX1','s65'],['tX2','s64'],['tX2','s63'],['tX3','s68'],['tZ1','s47'],
-    ['tZ2','s59'],['s1','s2'],['s2','s3'],['s3','s4'],['s6','s4'],['s6','s7'],
-    ['s6','umycjcrwm'],['s5','umycjcrwm'],['s7','s8'],['s7','s9'],['s14','s13'],['s14','s15'],
-    ['s14','s16'],['s10','s11'],['s10','s9'],['s13','s12'],['s21','s20'],['s18','s19'],
-    ['s18','s17'],['s19','s20'],['s16','s17'],['s25','s24'],['s22','s23'],['s22','s26'],
-    ['s23','s24'],['s26','s27'],['s33','s34'],['s27','s28'],['s37','s36'],['s37','s39'],
-    ['s35','s36'],['s35','s42'],['s36','s38'],['s41','s40'],['s40','s39'],['s49','s48'],
-    ['s49','s50'],['s46','s47'],['s46','s45'],['s46','s61'],['s46','s62'],['s44','s43'],
-    ['s44','s45'],['s48','s47'],['s43','s42'],['s50','s51'],['s51','s52'],['s53','s52'],
-    ['s52','s54'],['s55','s56'],['s55','s54'],['s55','s58'],['s57','s56'],['s61','s60'],
-    ['s60','s59'],['s58','yF1'],['s63','s62'],['s65','s66'],['s67','s68'],['s69','s68'],
-    ['s72','s71'],['s72','yG1'],['s70','s71'],['s70','yC1'],['yG1','yG2'],['yG2','yG3']
+    ['bTS','t87'],['dCG','t82'],['dCX','t85'],['dQH','t86'],['dZQ','t84'],['dZX','t83'],
+    ['gS','t81'],['hC1','t112'],['hG1','t107'],['hG2','t108'],['hG3','t109'],['hG4','t110'],
+    ['hG5','t111'],['t1','t90'],['t1','t9'],['t10','t11'],['t10','t88'],['t10','t89'],
+    ['t10','t18'],['t11','t12'],['t11','t84'],['t11','t91'],['t12','t103'],['t12','t20'],
+    ['t12','t4'],['t13','t14'],['t13','t106'],['t13','t21'],['t13','t5'],['t14','t15'],
+    ['t14','t22'],['t14','t6'],['t15','t16'],['t15','t23'],['t15','t7'],['t16','t24'],
+    ['t16','t8'],['t81','t75'],['t81','t76'],['t82','t67'],['t82','t75'],['t83','t51'],
+    ['t83','t59'],['t84','t19'],['t85','t99'],['t85','t100'],['t86','t43'],['t86','t51'],
+    ['t87','t52'],['t87','t60'],['t88','t9'],['t88','tX1'],['t89','t2'],['t89','tX2'],
+    ['t17','t18'],['t17','t25'],['t17','t9'],['t90','t2'],['t90','tX3'],['t91','t3'],
+    ['t91','tZ1'],['t92','t93'],['t92','t25'],['t92','tL1'],['t93','t26'],['t93','tL2'],
+    ['t94','t18'],['t94','t26'],['t94','tL3'],['t95','t22'],['t95','t30'],['t95','tSR'],
+    ['t96','t29'],['t96','t37'],['t96','tLD'],['t97','t98'],['t97','t61'],['t97','tC1'],
+    ['t98','t99'],['t98','tC2'],['t99','tC3'],['t18','t19'],['t100','t101'],['t100','tC4'],
+    ['t101','t53'],['t101','tC5'],['t102','t52'],['t102','t53'],['t102','tC6'],['t103','t106'],
+    ['t103','yG1'],['t104','t4'],['t104','t5'],['t104','yG2'],['t104','yG3'],['t105','t6'],
+    ['t105','t7'],['t105','yC1'],['t106','yF1'],['t107','t108'],['t107','t58'],['t108','t109'],
+    ['t109','t110'],['t19','t20'],['t19','t27'],['t110','t111'],['t111','t50'],['t112','t41'],
+    ['t112','t42'],['t2','t3'],['t20','t21'],['t20','t28'],['t21','t22'],['t21','t29'],
+    ['t22','t23'],['t23','t24'],['t23','t31'],['t24','t32'],['t25','t33'],['t26','t27'],
+    ['t26','t34'],['t27','t28'],['t27','t35'],['t28','t29'],['t28','t36'],['t29','t30'],
+    ['t3','t4'],['t3','tZ2'],['t30','t31'],['t30','t38'],['t31','t32'],['t31','t39'],
+    ['t32','t40'],['t33','t34'],['t33','t41'],['t34','t35'],['t34','t42'],['t35','t36'],
+    ['t35','t43'],['t36','t37'],['t36','t44'],['t37','t38'],['t37','t45'],['t38','t39'],
+    ['t38','t46'],['t39','t40'],['t39','t47'],['t40','t48'],['t41','t49'],['t42','t43'],
+    ['t42','t50'],['t43','t44'],['t44','t45'],['t44','t52'],['t45','t46'],['t45','t53'],
+    ['t46','t47'],['t46','t54'],['t47','t48'],['t47','t55'],['t48','t56'],['t49','t50'],
+    ['t49','t57'],['t5','t6'],['t50','t51'],['t51','t52'],['t53','t54'],['t54','t55'],
+    ['t54','t62'],['t55','t56'],['t55','t63'],['t56','t64'],['t57','t58'],['t57','t65'],
+    ['t58','t59'],['t58','t66'],['t59','t60'],['t59','t67'],['t60','t61'],['t60','t68'],
+    ['t61','t62'],['t61','t69'],['t62','t63'],['t62','t70'],['t63','t64'],['t63','t71'],
+    ['t64','t72'],['t65','t66'],['t65','t73'],['t66','t67'],['t66','t74'],['t67','t68'],
+    ['t68','t69'],['t68','t76'],['t69','t70'],['t69','t77'],['t7','t8'],['t70','t71'],
+    ['t70','t78'],['t71','t72'],['t71','t79'],['t72','t80'],['t73','t74'],['t74','t75'],
+    ['t76','t77'],['t77','t78'],['t78','t79'],['t79','t80']
   ]
 };
 
@@ -576,7 +654,7 @@ var S = {
 };
 var M = {scale:1, ox:0, oy:0, hit:{}, fitOnce:false, geo:null, w:0, h:0, fitScale:1, minS:0.05, maxS:5, padTop:46, padBottom:126, editOn:false, sheetId:null};
 var ARRIVE_R = 15;
-var APP_VER = 41;
+var APP_VER = 42;
 var USER_MODE = true; /* true=用户版：关闭编辑与数据管理入口；false=开发者版 */
 var mapImg = new Image();
 mapImg.src = 'campus-map.jpg';
@@ -612,7 +690,7 @@ function buildSeed(){
   });
   return {
     version:3,
-    meta:{demo:true, seedVer:41, note:'第二版：手绘骨架 + 沿白线自动改道，34个目的地 + 82个路口节点 + 120段连线'},
+    meta:{demo:true, seedVer:42, note:'第三版：清空手绘路径点，按白线峰位自动重排，34个目的地 + 112个路口节点 + 208段连线'},
     nodes:nodes,
     edges:SEED.edges.map(function(e){ return e.slice(); }),
     updatedAt:new Date().toISOString()
@@ -625,7 +703,7 @@ function loadData(){
       var d=JSON.parse(raw);
       if(d && d.nodes && d.edges && d.nodes.length){
         /* 旧版演示数据自动升级到新地图；用户自采数据（demo=false）保留不动 */
-        if(d.meta && (d.meta.seedVer||0)<41){
+        if(d.meta && (d.meta.seedVer||0)<42){
           try{ localStorage.setItem('hbvtc-arnav-backup', raw); }catch(e2){}
           S.data=buildSeed(); save();
           if(typeof toast==='function') toast('已升级至新版路网结构，旧数据已备份');
@@ -1328,6 +1406,17 @@ function drawMap(ts){
     ctx.fillStyle=onR?'rgba(255,255,255,.95)':'rgba(70,100,135,.32)'; ctx.fill();
     if(onR){ ctx.lineWidth=1.8; ctx.strokeStyle='#2f7cf6'; ctx.stroke(); }
   });
+  /* 0) 选中的线段高亮 */
+  if(M.segSel && M.hit[M.segSel[0]] && M.hit[M.segSel[1]]){
+    var sA=M.hit[M.segSel[0]], sB=M.hit[M.segSel[1]];
+    ctx.save(); ctx.lineCap='round';
+    ctx.strokeStyle='rgba(255,140,0,.95)'; ctx.lineWidth=9;
+    ctx.beginPath(); ctx.moveTo(sA[0],sA[1]); ctx.lineTo(sB[0],sB[1]); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(sA[0],sA[1]); ctx.lineTo(sB[0],sB[1]); ctx.stroke();
+    [sA,sB].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0],p[1],6,0,PI2); ctx.fillStyle='#ff8c00'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke(); });
+    ctx.restore();
+  }
   /* 2) 目的地点位（非目标） */
   var showAllLabels = M.scale >= M.fitScale*1.75;
   S.data.nodes.forEach(function(n){
@@ -1931,7 +2020,7 @@ function refreshAll(){
   el('demoBadge').style.display=(S.data.meta&&S.data.meta.demo)?'':'none';
   try{ el('btnBackup').style.display=localStorage.getItem('hbvtc-arnav-backup')?'':'none'; }catch(e){}
   var vl=el('verLine');
-  if(vl) vl.textContent='版本 第二版 · versionCode '+APP_VER+' · 数据 seedVer '+((S.data.meta&&S.data.meta.seedVer)||'-')+' · '+S.data.nodes.filter(function(n){return n.type!=='path';}).length+'点位/'+S.data.edges.length+'连线';
+  if(vl) vl.textContent='版本 第三版 · versionCode '+APP_VER+' · 数据 seedVer '+((S.data.meta&&S.data.meta.seedVer)||'-')+' · '+S.data.nodes.filter(function(n){return n.type!=='path';}).length+'点位/'+S.data.edges.length+'连线';
   if(typeof requestRender==='function') requestRender();
 }
 
@@ -2067,7 +2156,7 @@ function init(){
   var cv=el('mapCanvas');
   var mdown=null, moved=0;
   var pointers=new Map(), pinch=null;
-  M.editOn=false; M.editDrag=null; M.editStart=null; M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.sheetId=null; M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freeOn=false; M.freePts=[];
+  M.editOn=false; M.editDrag=null; M.editStart=null; M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.sheetId=null; M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freeOn=false; M.freePts=[]; M.segMode=false; M.segSel=null; M.segDrag=null;
   function editHit(mx,my){
     var best=null,bd=24;
     for(var id in M.hit){ var d=Math.hypot(M.hit[id][0]-mx,M.hit[id][1]-my); if(d<bd){bd=d;best=id;} }
@@ -2210,6 +2299,12 @@ function init(){
       lineTap(mx,my,hit);
       return;
     }
+    if(M.editOn && M.segMode){
+      var se=segHit(mx,my);
+      if(se){ M.segSel=se; segShow(); toast('已选中一条线：可拖动它，或用下方按钮平移 / 旋转'); }
+      else { toast('请点一条连线选中'); }
+      return;
+    }
     mapTap(e);
   }
   function setEdit(on){
@@ -2220,11 +2315,86 @@ function init(){
     el('mapInfo').style.display=on?'none':'';
     M.addArmed=false; M.linkMode=false; M.linkFrom=null; M.linkChain=[]; M.editDrag=null;
     M.lineMode=false; M.lineFrom=null; M.freeMode=false; M.freeOn=false; M.freePts=[];
+    M.segMode=false; M.segSel=null; M.segDrag=null; el('segPanel').classList.remove('show'); el('mapSegEdit').classList.remove('active');
     el('mapAddNode').classList.remove('active'); el('mapLinkNode').classList.remove('active');
     el('mapDrawLine').classList.remove('active'); el('mapDrawFree').classList.remove('active');
     closeSheet();
     toast(on?'编辑模式已开启：拖动点位调整位置':'已退出编辑模式');
   }
+
+  /* ================= 线段编辑：选中一条连线后平移 / 旋转 ================= */
+  function segHit(mx,my){
+    var best=null, bd=16;
+    S.data.edges.forEach(function(e){
+      var A=M.hit[e[0]], B=M.hit[e[1]]; if(!A||!B) return;
+      var dx=B[0]-A[0], dy=B[1]-A[1], L2=dx*dx+dy*dy;
+      var t=L2? Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)) : 0;
+      var d=Math.hypot(mx-(A[0]+dx*t), my-(A[1]+dy*t));
+      if(d<bd){ bd=d; best=[e[0],e[1]]; }
+    });
+    return best;
+  }
+  function segShow(){
+    var box=el('segPanel');
+    if(!M.segSel){ box.classList.remove('show'); return; }
+    var a=nodeById(M.segSel[0]), b=nodeById(M.segSel[1]);
+    if(!a||!b){ M.segSel=null; box.classList.remove('show'); return; }
+    box.classList.add('show');
+    el('segTitle').textContent='已选：'+a.name+' → '+b.name;
+    el('segMeta').textContent='长度 '+fmtDist(dist(a,b))+'｜拖动橙线可整体平移';
+    requestRender();
+  }
+  function segMoveBy(dxM,dyM){
+    if(!M.segSel) return;
+    var a=nodeById(M.segSel[0]), b=nodeById(M.segSel[1]); if(!a||!b) return;
+    var kx=111320*Math.cos(rad((a.lat+b.lat)/2));
+    [a,b].forEach(function(n){
+      n.lng=+(n.lng+dxM/kx).toFixed(7);
+      n.lat=+(n.lat-dyM/111320).toFixed(7);
+    });
+    save(); refreshAll(); segShow();
+  }
+  function segRotBy(deg){
+    if(!M.segSel) return;
+    var a=nodeById(M.segSel[0]), b=nodeById(M.segSel[1]); if(!a||!b) return;
+    var mLat=(a.lat+b.lat)/2, mLng=(a.lng+b.lng)/2;
+    var kx=111320*Math.cos(rad(mLat)); var th=deg*Math.PI/180;
+    [a,b].forEach(function(n){
+      var e=(n.lng-mLng)*kx, s=-(n.lat-mLat)*111320;
+      var e2=e*Math.cos(th)-s*Math.sin(th), s2=e*Math.sin(th)+s*Math.cos(th);
+      n.lng=+(mLng+e2/kx).toFixed(7);
+      n.lat=+(mLat-s2/111320).toFixed(7);
+    });
+    save(); refreshAll(); segShow();
+  }
+  el('mapSegEdit').addEventListener('click',function(){
+    if(USER_MODE){ toast('当前为用户版，编辑功能已关闭'); return; }
+    M.segMode=!M.segMode;
+    el('mapSegEdit').classList.toggle('active', M.segMode);
+    if(!M.segMode){ M.segSel=null; segShow(); }
+    else { toast('线段编辑：点一条连线选中，可拖动或用按钮平移/旋转'); }
+  });
+  el('btnSegClose').addEventListener('click',function(){ M.segSel=null; segShow(); });
+  el('segDeselect').addEventListener('click',function(){ M.segSel=null; segShow(); });
+  el('segLeft').addEventListener('click',function(){ segMoveBy(-5,0); });
+  el('segRight').addEventListener('click',function(){ segMoveBy(5,0); });
+  el('segUp').addEventListener('click',function(){ segMoveBy(0,-5); });
+  el('segDown').addEventListener('click',function(){ segMoveBy(0,5); });
+  el('segRotL').addEventListener('click',function(){ segRotBy(-5); });
+  el('segRotR').addEventListener('click',function(){ segRotBy(5); });
+  el('segRotL90').addEventListener('click',function(){ segRotBy(-90); });
+  el('segRotR90').addEventListener('click',function(){ segRotBy(90); });
+  el('segApplyMove').addEventListener('click',function(){
+    var dx=parseFloat(el('segDx').value), dy=parseFloat(el('segDy').value);
+    if(!isFinite(dx)) dx=0; if(!isFinite(dy)) dy=0;
+    if(!dx && !dy){ toast('请输入水平/垂直位移（米）'); return; }
+    segMoveBy(dx,dy); el('segDx').value=''; el('segDy').value='';
+  });
+  el('segApplyRot').addEventListener('click',function(){
+    var dg=parseFloat(el('segDeg').value);
+    if(!isFinite(dg) || !dg){ toast('请输入旋转角度（度）'); return; }
+    segRotBy(dg); el('segDeg').value='';
+  });
   function pinchBase(){
     var arr=[]; pointers.forEach(function(v){ arr.push(v); });
     if(arr.length<2) return;
@@ -2249,6 +2419,13 @@ function init(){
           try{cv.setPointerCapture(e.pointerId);}catch(err){} return;
         }
         if(h0 && !M.addArmed){ M.editDrag=h0; M.editStart={x:e.clientX,y:e.clientY}; mdown=null; try{cv.setPointerCapture(e.pointerId);}catch(err){} return; }
+        if(!h0 && M.segMode && M.segSel){
+          var se0=segHit(e.clientX-r0.left, e.clientY-r0.top);
+          if(se0 && se0[0]===M.segSel[0] && se0[1]===M.segSel[1]){
+            var na=nodeById(M.segSel[0]), nb=nodeById(M.segSel[1]);
+            if(na && nb){ M.segDrag={x:e.clientX,y:e.clientY,a0:[na.lat,na.lng],b0:[nb.lat,nb.lng]}; mdown=null; try{cv.setPointerCapture(e.pointerId);}catch(err){} return; }
+          }
+        }
       }
       mdown={x:e.clientX,y:e.clientY,ox:M.ox,oy:M.oy,t:Date.now()}; moved=0;
       vel={x:0,y:0,t:Date.now(),lx:e.clientX,ly:e.clientY};
@@ -2264,6 +2441,17 @@ function init(){
       var px=e.clientX-rf1.left, py=e.clientY-rf1.top;
       var lp=M.freePts[M.freePts.length-1];
       if(!lp || Math.hypot(px-lp.x, py-lp.y)>=26){ M.freePts.push({x:px,y:py}); requestRender(); }
+      return;
+    }
+    if(M.segDrag && pointers.size===1 && M.segSel){
+      var na2=nodeById(M.segSel[0]), nb2=nodeById(M.segSel[1]);
+      if(na2 && nb2){
+        var dxm=(e.clientX-M.segDrag.x)/M.scale, dym=(e.clientY-M.segDrag.y)/M.scale;
+        var kx2=111320*Math.cos(rad((M.segDrag.a0[0]+M.segDrag.b0[0])/2));
+        na2.lng=+(M.segDrag.a0[1]+dxm/kx2).toFixed(7); na2.lat=+(M.segDrag.a0[0]-dym/111320).toFixed(7);
+        nb2.lng=+(M.segDrag.b0[1]+dxm/kx2).toFixed(7); nb2.lat=+(M.segDrag.b0[0]-dym/111320).toFixed(7);
+        requestRender();
+      }
       return;
     }
     if(M.editDrag && pointers.size===1){
@@ -2303,6 +2491,7 @@ function init(){
   });
   cv.addEventListener('pointerup',function(e){
     pointers.delete(e.pointerId);
+    if(M.segDrag && pointers.size===0){ M.segDrag=null; save(); refreshAll(); segShow(); return; }
     if(M.freeOn && pointers.size===0){
       finishFreeDraw();
       return;
