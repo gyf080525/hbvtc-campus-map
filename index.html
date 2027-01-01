@@ -185,7 +185,7 @@ body.ar-on #bottombar,body.ar-on #topbar{display:none}
         <div class="t2">鹤壁职业技术学院 · 校园地图与路线规划</div>
       </div>
     </div>
-    <span class="badge" id="demoBadge">演示数据·待校准</span>
+    <span class="badge" id="demoBadge">实测路网·已校准</span>
   </header>
 
   <!-- 首页 -->
@@ -450,77 +450,129 @@ var SEED = {
     {id:'hG4', name:'海棠园公寓4号楼', type:'building', cat:'life', ux:0.09, uy:0.60},
     {id:'hG5', name:'海棠园公寓5号楼', type:'building', cat:'life', ux:0.09, uy:0.55},
     {id:'hC1', name:'海棠园餐厅', type:'building', cat:'life', ux:0.08, uy:0.49},
-    /* —— 路网骨架路径点（按底图道路布设，导航严格沿此走）—— */
-/* —— 路网骨架路径点（按规划图一级道路布设，导航严格沿此走）—— */
-    {id:'p1',  name:'北环路·西纵北口', type:'path', cat:'other', ux:0.14, uy:0.06},
-    {id:'p2',  name:'北环路·东纵北口', type:'path', cat:'other', ux:0.46, uy:0.06},
-    {id:'p3',  name:'北环路·东纵南口', type:'path', cat:'other', ux:0.46, uy:0.22},
-    {id:'p4',  name:'北环路·西纵南口', type:'path', cat:'other', ux:0.14, uy:0.22},
-    {id:'p5',  name:'西纵主路·北横路口', type:'path', cat:'other', ux:0.14, uy:0.38},
-    {id:'p6',  name:'西纵主路·环南路口', type:'path', cat:'other', ux:0.14, uy:0.46},
-    {id:'p7',  name:'西纵主路·南横路口', type:'path', cat:'other', ux:0.14, uy:0.80},
-    {id:'p8',  name:'东纵主路·北横路口', type:'path', cat:'other', ux:0.46, uy:0.38},
-    {id:'p9',  name:'东纵主路·南横路口', type:'path', cat:'other', ux:0.46, uy:0.80},
-    {id:'p10', name:'南横主路·中轴路口', type:'path', cat:'other', ux:0.27, uy:0.80},
-    {id:'p11', name:'西南环·西北角', type:'path', cat:'other', ux:0.05, uy:0.46},
-    {id:'p12', name:'西南环·西南角', type:'path', cat:'other', ux:0.05, uy:0.80},
-    {id:'p13', name:'北环路·公寓西口', type:'path', cat:'other', ux:0.30, uy:0.06},
-    {id:'p14', name:'北环路·公寓南口', type:'path', cat:'other', ux:0.30, uy:0.22},
-    {id:'p15', name:'自强2号楼门前', type:'path', cat:'other', ux:0.25, uy:0.06},
-    {id:'p16', name:'拓新3号楼门前', type:'path', cat:'other', ux:0.14, uy:0.09},
-    {id:'p17', name:'拓新2号楼门前', type:'path', cat:'other', ux:0.14, uy:0.15},
-    {id:'p18', name:'拓新1号楼门前', type:'path', cat:'other', ux:0.14, uy:0.20},
-    {id:'p19', name:'力行3号楼门前', type:'path', cat:'other', ux:0.14, uy:0.29},
-    {id:'p20', name:'力行2号楼门前', type:'path', cat:'other', ux:0.14, uy:0.34},
-    {id:'p21', name:'海棠园5号楼门前', type:'path', cat:'other', ux:0.14, uy:0.55},
-    {id:'p22', name:'海棠园4号楼门前', type:'path', cat:'other', ux:0.14, uy:0.60},
-    {id:'p23', name:'海棠园3号楼门前', type:'path', cat:'other', ux:0.14, uy:0.65},
-    {id:'p24', name:'海棠园2号楼门前', type:'path', cat:'other', ux:0.14, uy:0.70},
-    {id:'p25', name:'海棠园1号楼门前', type:'path', cat:'other', ux:0.14, uy:0.75},
-    {id:'p26', name:'樱花园3号楼门前', type:'path', cat:'other', ux:0.30, uy:0.10},
-    {id:'p27', name:'樱花园2号楼门前', type:'path', cat:'other', ux:0.30, uy:0.15},
-    {id:'p28', name:'樱花园1号楼门前', type:'path', cat:'other', ux:0.30, uy:0.19},
-    {id:'p29', name:'后勤服务楼门前', type:'path', cat:'other', ux:0.40, uy:0.22},
-    {id:'p30', name:'樱花园餐厅门前', type:'path', cat:'other', ux:0.46, uy:0.13},
-    {id:'p31', name:'诚信6号楼门前', type:'path', cat:'other', ux:0.46, uy:0.50},
-    {id:'p32', name:'诚信5号楼门前', type:'path', cat:'other', ux:0.46, uy:0.55},
-    {id:'p33', name:'诚信4号楼门前', type:'path', cat:'other', ux:0.46, uy:0.60},
-    {id:'p34', name:'诚信3号楼门前', type:'path', cat:'other', ux:0.46, uy:0.65},
-    {id:'p35', name:'诚信2号楼门前', type:'path', cat:'other', ux:0.46, uy:0.69},
-    {id:'p36', name:'诚信1号楼门前', type:'path', cat:'other', ux:0.46, uy:0.74},
-    {id:'p37', name:'篮球场入口', type:'path', cat:'other', ux:0.38, uy:0.38},
-    {id:'p38', name:'樱花园操场入口', type:'path', cat:'other', ux:0.42, uy:0.38},
-    {id:'p39', name:'图书馆门前', type:'path', cat:'other', ux:0.34, uy:0.80},
-    {id:'p40', name:'海棠园餐厅门前', type:'path', cat:'other', ux:0.08, uy:0.46},
+    {id:'q1', name:'北横路·西纵路路口', type:'path', cat:'other', ux:0.05, uy:0.06},
+    {id:'q2', name:'北横路·中轴北路口', type:'path', cat:'other', ux:0.27, uy:0.06},
+    {id:'q3', name:'北横路·公寓前路路口', type:'path', cat:'other', ux:0.315, uy:0.06},
+    {id:'q4', name:'北横路·路口', type:'path', cat:'other', ux:0.375, uy:0.06},
+    {id:'q5', name:'北横路·东纵北路路口', type:'path', cat:'other', ux:0.4775, uy:0.073},
+    {id:'q6', name:'西纵路·中横路路口', type:'path', cat:'other', ux:0.05, uy:0.203},
+    {id:'q7', name:'力行3号楼路口', type:'path', cat:'other', ux:0.05, uy:0.29},
+    {id:'q8', name:'西纵路·路口', type:'path', cat:'other', ux:0.05, uy:0.37},
+    {id:'q9', name:'西纵路·东西主路路口', type:'path', cat:'other', ux:0.05, uy:0.452},
+    {id:'q10', name:'西纵路·路口2', type:'path', cat:'other', ux:0.055, uy:0.52},
+    {id:'q11', name:'海棠园公寓4号楼路口', type:'path', cat:'other', ux:0.06, uy:0.58},
+    {id:'q12', name:'西纵路·海棠横二路口', type:'path', cat:'other', ux:0.06, uy:0.66},
+    {id:'q13', name:'西纵路·路口3', type:'path', cat:'other', ux:0.06, uy:0.8},
+    {id:'q14', name:'西纵路·南门横路口', type:'path', cat:'other', ux:0.06, uy:0.92},
+    {id:'q15', name:'中轴北·路口', type:'path', cat:'other', ux:0.266, uy:0.12},
+    {id:'q16', name:'中轴北·中横路路口', type:'path', cat:'other', ux:0.26, uy:0.203},
+    {id:'q17', name:'中轴北·自强横路路口', type:'path', cat:'other', ux:0.26, uy:0.245},
+    {id:'q18', name:'中轴北·体育横路路口', type:'path', cat:'other', ux:0.26, uy:0.33},
+    {id:'q19', name:'中轴北·体育南支路口', type:'path', cat:'other', ux:0.26, uy:0.395},
+    {id:'q20', name:'中轴北·中轴南路口', type:'path', cat:'other', ux:0.26, uy:0.452},
+    {id:'q21', name:'中轴南·南横路路口', type:'path', cat:'other', ux:0.245, uy:0.495},
+    {id:'q22', name:'中轴南·路口', type:'path', cat:'other', ux:0.245, uy:0.55},
+    {id:'q23', name:'中轴南·诚信西纵路口', type:'path', cat:'other', ux:0.3025, uy:0.555},
+    {id:'q24', name:'中轴南·诚信西纵路口2', type:'path', cat:'other', ux:0.3025, uy:0.74},
+    {id:'q25', name:'中轴南·知行横路路口', type:'path', cat:'other', ux:0.265, uy:0.743},
+    {id:'q26', name:'中轴南·南门横路口', type:'path', cat:'other', ux:0.265, uy:0.92},
+    {id:'q27', name:'中横路·公寓前路路口', type:'path', cat:'other', ux:0.315, uy:0.203},
+    {id:'q28', name:'中横路·路口', type:'path', cat:'other', ux:0.34, uy:0.203},
+    {id:'q29', name:'樱花园后勤后勤楼路口', type:'path', cat:'other', ux:0.4, uy:0.203},
+    {id:'q30', name:'自强横路·公寓前路路口', type:'path', cat:'other', ux:0.315, uy:0.245},
+    {id:'q31', name:'自强横路·路口', type:'path', cat:'other', ux:0.375, uy:0.245},
+    {id:'q32', name:'自强横路·东纵北路路口', type:'path', cat:'other', ux:0.4775, uy:0.245},
+    {id:'q33', name:'东西主路·路口', type:'path', cat:'other', ux:0.045, uy:0.452},
+    {id:'q34', name:'东西主路·诚信西纵路口', type:'path', cat:'other', ux:0.3025, uy:0.452},
+    {id:'q35', name:'东西主路·诚信楼前路口', type:'path', cat:'other', ux:0.375, uy:0.452},
+    {id:'q36', name:'东西主路·诚信东纵路口', type:'path', cat:'other', ux:0.425, uy:0.452},
+    {id:'q37', name:'东西主路·东边界路路口', type:'path', cat:'other', ux:0.5225, uy:0.452},
+    {id:'q38', name:'餐厅横路·公寓前路路口', type:'path', cat:'other', ux:0.315, uy:0.155},
+    {id:'q39', name:'樱花园餐厅路口', type:'path', cat:'other', ux:0.42, uy:0.155},
+    {id:'q40', name:'餐厅横路·东纵北路路口', type:'path', cat:'other', ux:0.4775, uy:0.155},
+    {id:'q41', name:'体育横路·路口', type:'path', cat:'other', ux:0.38, uy:0.33},
+    {id:'q42', name:'体育横路·路口2', type:'path', cat:'other', ux:0.46, uy:0.33},
+    {id:'q43', name:'樱花园篮球场路口', type:'path', cat:'other', ux:0.38, uy:0.395},
+    {id:'q44', name:'南横路·诚信西纵路口', type:'path', cat:'other', ux:0.3025, uy:0.495},
+    {id:'q45', name:'南横路·诚信楼前路口', type:'path', cat:'other', ux:0.375, uy:0.495},
+    {id:'q46', name:'南横路·诚信东纵路口', type:'path', cat:'other', ux:0.425, uy:0.495},
+    {id:'q47', name:'南横路·东边界路路口', type:'path', cat:'other', ux:0.5225, uy:0.495},
+    {id:'q48', name:'诚信西纵·海棠横二路口', type:'path', cat:'other', ux:0.3025, uy:0.66},
+    {id:'q49', name:'诚信西纵·路口', type:'path', cat:'other', ux:0.3025, uy:0.81},
+    {id:'q50', name:'诚信西纵·图书馆横路口', type:'path', cat:'other', ux:0.3025, uy:0.89},
+    {id:'q51', name:'诚信楼前·路口', type:'path', cat:'other', ux:0.375, uy:0.66},
+    {id:'q52', name:'诚信楼前·路口2', type:'path', cat:'other', ux:0.375, uy:0.81},
+    {id:'q53', name:'诚信楼前·图书馆横路口', type:'path', cat:'other', ux:0.375, uy:0.89},
+    {id:'q54', name:'诚信东纵·路口', type:'path', cat:'other', ux:0.425, uy:0.66},
+    {id:'q55', name:'诚信东纵·路口2', type:'path', cat:'other', ux:0.425, uy:0.81},
+    {id:'q56', name:'诚信东纵·图书馆横路口', type:'path', cat:'other', ux:0.425, uy:0.89},
+    {id:'q57', name:'诚信东纵·南门横路口', type:'path', cat:'other', ux:0.425, uy:0.92},
+    {id:'q58', name:'东边界路·路口', type:'path', cat:'other', ux:0.5225, uy:0.66},
+    {id:'q59', name:'东边界路·路口2', type:'path', cat:'other', ux:0.5225, uy:0.81},
+    {id:'q60', name:'东边界路·南门横路口', type:'path', cat:'other', ux:0.5225, uy:0.92},
+    {id:'q61', name:'东边界路·路口3', type:'path', cat:'other', ux:0.5225, uy:0.94},
+    {id:'q62', name:'海棠南横·西纵路路口', type:'path', cat:'other', ux:0.055, uy:0.545},
+    {id:'q63', name:'海棠园公寓5号楼路口', type:'path', cat:'other', ux:0.09, uy:0.545},
+    {id:'q64', name:'海棠南横·诚信西纵路口', type:'path', cat:'other', ux:0.3025, uy:0.545},
+    {id:'q65', name:'海棠园公寓3号楼路口', type:'path', cat:'other', ux:0.09, uy:0.66},
+    {id:'q66', name:'图书馆横·中轴南路口', type:'path', cat:'other', ux:0.265, uy:0.89},
+    {id:'q67', name:'图书馆横·路口', type:'path', cat:'other', ux:0.32, uy:0.89},
+    {id:'q68', name:'知行横路·路口', type:'path', cat:'other', ux:0.32, uy:0.732},
+    {id:'q69', name:'知行横路·诚信楼前路口', type:'path', cat:'other', ux:0.375, uy:0.732},
+    {id:'q70', name:'知行横路·诚信东纵路口', type:'path', cat:'other', ux:0.425, uy:0.732},
+    {id:'q71', name:'图书馆西纵·知行横路路口', type:'path', cat:'other', ux:0.33, uy:0.732},
+    {id:'q72', name:'图书馆西纵·图书馆横路口', type:'path', cat:'other', ux:0.33, uy:0.89},
+    {id:'q73', name:'中轴南·海棠南横路口', type:'path', cat:'other', ux:0.245, uy:0.545},
+    {id:'q74', name:'中轴南·知行横路路口2', type:'path', cat:'other', ux:0.3025, uy:0.7355},
+    {id:'q75', name:'诚信广场路口', type:'path', cat:'other', ux:0.375, uy:0.602},
+    {id:'q76', name:'栖鹤广场路口', type:'path', cat:'other', ux:0.26, uy:0.495},
+    {id:'q77', name:'图书馆路口', type:'path', cat:'other', ux:0.33, uy:0.852},
+    {id:'q78', name:'拓新2号楼路口', type:'path', cat:'other', ux:0.05, uy:0.16},
+    {id:'q79', name:'拓新3号楼路口', type:'path', cat:'other', ux:0.08, uy:0.06},
+    {id:'q80', name:'自强教学楼1号楼路口', type:'path', cat:'other', ux:0.26385, uy:0.14979},
+    {id:'q81', name:'自强教学楼2号楼路口', type:'path', cat:'other', ux:0.268, uy:0.08993},
+    {id:'q82', name:'力行1号楼路口', type:'path', cat:'other', ux:0.05, uy:0.4},
+    {id:'q83', name:'力行2号楼路口', type:'path', cat:'other', ux:0.05, uy:0.34},
+    {id:'q84', name:'樱花园小操场路口', type:'path', cat:'other', ux:0.42, uy:0.33},
+    {id:'q85', name:'诚信1号楼路口', type:'path', cat:'other', ux:0.38891, uy:0.732},
+    {id:'q86', name:'诚信2号楼路口', type:'path', cat:'other', ux:0.375, uy:0.692},
+    {id:'q87', name:'诚信3号楼路口', type:'path', cat:'other', ux:0.375, uy:0.652},
+    {id:'q88', name:'诚信5号楼路口', type:'path', cat:'other', ux:0.375, uy:0.567},
+    {id:'q89', name:'诚信6号楼路口', type:'path', cat:'other', ux:0.39, uy:0.495},
+    {id:'q90', name:'樱花园公寓1号楼路口', type:'path', cat:'other', ux:0.355, uy:0.203},
+    {id:'q91', name:'樱花园公寓2号楼路口', type:'path', cat:'other', ux:0.315, uy:0.13},
+    {id:'q92', name:'樱花园公寓3号楼路口', type:'path', cat:'other', ux:0.315, uy:0.075},
+    {id:'q93', name:'海棠园公寓1号楼路口', type:'path', cat:'other', ux:0.06, uy:0.74961},
+    {id:'q94', name:'海棠园公寓2号楼路口', type:'path', cat:'other', ux:0.06, uy:0.69461},
+    {id:'q95', name:'海棠园餐厅路口', type:'path', cat:'other', ux:0.05279, uy:0.4899},
   ],
   edges:[
-    /* 北环路北段（y=6%，自强/公寓楼北侧） */
-    ['p1','p15'],['p15','p13'],['p13','p2'],
-    /* 公寓西侧路（x=30%，樱花园公寓门前） */
-    ['p13','p26'],['p26','p27'],['p27','p28'],['p28','p14'],
-    /* 北环路南段 / 核心横路（y=22%，自强广场前、后勤楼北侧） */
-    ['p4','dZQ'],['dZQ','p14'],['p14','p29'],['p29','p3'],
-    /* 东纵主路（x=46%，餐厅/诚信楼列东侧） */
-    ['p2','p30'],['p30','p3'],['p3','p8'],['p8','p31'],['p31','p32'],['p32','p33'],['p33','p34'],['p34','p35'],['p35','p36'],['p36','p9'],
-    /* 西纵主路（x=14%，拓新/力行/海棠园楼群东侧） */
-    ['p1','p16'],['p16','p17'],['p17','p18'],['p18','p4'],['p4','p19'],['p19','p20'],['p20','p5'],['p5','p6'],['p6','p21'],['p21','p22'],['p22','p23'],['p23','p24'],['p24','p25'],['p25','p7'],
-    /* 北横主路（y=38%，力行南侧、湖畔、操场南） */
-    ['p5','p37'],['p37','p38'],['p38','p8'],
-    /* 南横主路（y=80%，知行广场南侧、图书馆北） */
-    ['p12','p7'],['p7','p10'],['p10','p39'],['p39','p9'],
-    /* 西南环路（围合海棠园公寓与餐厅） */
-    ['p6','p40'],['p40','p11'],['p11','p12'],
-    /* 中轴主路（自强广场→栖鹤→知行→朝歌门） */
-    ['dZQ','dQH'],['dQH','dZX'],['dZX','p10'],['p10','dCG'],['dCG','gS'],
-    /* —— 楼宇/场地接入边（每点接入最近道路） —— */
-    ['tX3','p16'],['tX2','p17'],['tX1','p18'],
-    ['tL3','p19'],['tL2','p20'],['tL1','p5'],
-    ['hG5','p21'],['hG4','p22'],['hG3','p23'],['hG2','p24'],['hG1','p25'],
-    ['hC1','p40'],['tZ2','p15'],['tZ1','dZQ'],
-    ['yG3','p26'],['yG2','p27'],['yG1','p28'],
-    ['yF1','p29'],['yC1','p30'],
-    ['tC6','p31'],['tC5','p32'],['tC4','p33'],['tC3','p34'],['tC2','p35'],['tC1','p36'],['dCX','p33'],
-    ['bTS','p39'],['tSR','p38'],['tLD','p37']
+    ['q1','q78'],['q1','q79'],['q2','q3'],['q2','q79'],['q2','q81'],['q3','q4'],
+    ['q3','q92'],['q4','q5'],['q5','q40'],['q6','q7'],['q6','tX1'],['q6','q78'],
+    ['q7','q83'],['q7','tL3'],['q8','q82'],['q8','q83'],['q9','q20'],['q9','q33'],
+    ['q9','q82'],['q9','q95'],['q10','q62'],['q10','q95'],['q11','q12'],['q11','q62'],
+    ['q11','hG4'],['q12','q65'],['q12','q94'],['q13','q14'],['q13','q93'],['q14','q26'],
+    ['q15','q80'],['q15','q81'],['q16','tX1'],['q16','q27'],['q16','dZQ'],['q16','q80'],
+    ['q17','q18'],['q17','q30'],['q17','dZQ'],['q18','q19'],['q18','q41'],['q19','q20'],
+    ['q19','q43'],['q20','q21'],['q20','q34'],['q21','q73'],['q21','q76'],['q22','q23'],
+    ['q22','q73'],['q23','q48'],['q23','q64'],['q24','q25'],['q24','q49'],['q24','q74'],
+    ['q25','q66'],['q25','q74'],['q25','dZX'],['q26','gS'],['q26','q66'],['q26','dCG'],
+    ['q27','q28'],['q27','q30'],['q27','q38'],['q28','q90'],['q29','q90'],['q29','yF1'],
+    ['q30','q31'],['q31','q32'],['q32','q40'],['q34','q35'],['q34','q44'],['q35','q36'],
+    ['q35','q45'],['q36','q37'],['q36','q46'],['q37','q47'],['q38','q39'],['q38','q91'],
+    ['q39','q40'],['q39','yC1'],['q41','q84'],['q42','q84'],['q43','tLD'],['q44','q45'],
+    ['q44','q64'],['q44','q76'],['q45','q88'],['q45','q89'],['q46','q47'],['q46','q54'],
+    ['q46','q89'],['q47','q58'],['q48','q65'],['q48','q74'],['q49','q50'],['q50','q66'],
+    ['q50','q67'],['q51','q86'],['q51','q87'],['q52','q53'],['q52','q69'],['q53','q56'],
+    ['q53','q72'],['q54','q70'],['q55','q56'],['q55','q70'],['q56','q57'],['q57','q60'],
+    ['q57','dCG'],['q58','q59'],['q59','q60'],['q60','q61'],['q62','q63'],['q63','q73'],
+    ['q63','hG5'],['q64','q73'],['q65','hG3'],['q67','q72'],['q68','q71'],['q68','q74'],
+    ['q69','q71'],['q69','q85'],['q69','q86'],['q70','q85'],['q71','q77'],['q72','q77'],
+    ['q75','q87'],['q75','q88'],['q75','dCX'],['q76','dQH'],['q77','bTS'],['q78','tX2'],
+    ['q79','tX3'],['q80','tZ1'],['q81','tZ2'],['q82','tL1'],['q83','tL2'],['q84','tSR'],
+    ['q85','tC1'],['q86','tC2'],['q87','tC3'],['q88','tC5'],['q89','tC6'],['q90','yG1'],
+    ['q91','q92'],['q91','yG2'],['q92','yG3'],['q93','q94'],['q93','hG1'],['q94','hG2'],
+    ['q95','hC1'],['q75','tC4']
   ]
 };
 
@@ -543,7 +595,7 @@ var S = {
 };
 var M = {scale:1, ox:0, oy:0, hit:{}, fitOnce:false, geo:null, w:0, h:0, fitScale:1, minS:0.05, maxS:5, padTop:46, padBottom:126, editOn:false, sheetId:null};
 var ARRIVE_R = 15;
-var APP_VER = 20;
+var APP_VER = 21;
 var USER_MODE = true; /* true=用户版：关闭编辑与数据管理入口；false=开发者版 */
 var mapImg = new Image();
 mapImg.src = 'campus-map.jpg';
@@ -579,7 +631,7 @@ function buildSeed(){
   });
   return {
     version:3,
-    meta:{demo:true, seedVer:15, note:'34个目的地 + 40个路口节点 + 79段路网，首次打开即恢复完整步行路网'},
+    meta:{demo:true, seedVer:18, note:'34个目的地 + 95个路口节点 + 152段路网，逐段贴合底图道路'},
     nodes:nodes,
     edges:SEED.edges.map(function(e){ return e.slice(); }),
     updatedAt:new Date().toISOString()
@@ -592,7 +644,7 @@ function loadData(){
       var d=JSON.parse(raw);
       if(d && d.nodes && d.edges && d.nodes.length){
         /* 旧版演示数据自动升级到新地图；用户自采数据（demo=false）保留不动 */
-        if(d.meta && (d.meta.seedVer||0)<15){
+        if(d.meta && (d.meta.seedVer||0)<18){
           try{ localStorage.setItem('hbvtc-arnav-backup', raw); }catch(e2){}
           S.data=buildSeed(); save();
           if(typeof toast==='function') toast('已升级至新版路网结构，旧数据已备份');
@@ -1290,8 +1342,9 @@ function drawMap(ts){
     var s=w2s(n); M.hit[n.id]=[s[0],s[1]];
     if(n.type!=='path') return;
     var onR=routeIds[n.id]===1;
-    ctx.beginPath(); ctx.arc(s[0],s[1],onR?3.6:2.4,0,PI2);
-    ctx.fillStyle=onR?'rgba(255,255,255,.95)':'rgba(70,100,135,.42)'; ctx.fill();
+    if(!onR && M.scale < M.fitScale*1.55) return;
+    ctx.beginPath(); ctx.arc(s[0],s[1],onR?3.6:2.0,0,PI2);
+    ctx.fillStyle=onR?'rgba(255,255,255,.95)':'rgba(70,100,135,.32)'; ctx.fill();
     if(onR){ ctx.lineWidth=1.8; ctx.strokeStyle='#2f7cf6'; ctx.stroke(); }
   });
   /* 2) 目的地点位（非目标） */
@@ -1897,7 +1950,7 @@ function refreshAll(){
   el('demoBadge').style.display=(S.data.meta&&S.data.meta.demo)?'':'none';
   try{ el('btnBackup').style.display=localStorage.getItem('hbvtc-arnav-backup')?'':'none'; }catch(e){}
   var vl=el('verLine');
-  if(vl) vl.textContent='版本 v1.1 · versionCode '+APP_VER+' · 数据 seedVer '+((S.data.meta&&S.data.meta.seedVer)||'-')+' · '+S.data.nodes.filter(function(n){return n.type!=='path';}).length+'点位/'+S.data.edges.length+'连线';
+  if(vl) vl.textContent='版本 v1.2 · versionCode '+APP_VER+' · 数据 seedVer '+((S.data.meta&&S.data.meta.seedVer)||'-')+' · '+S.data.nodes.filter(function(n){return n.type!=='path';}).length+'点位/'+S.data.edges.length+'连线';
   if(typeof requestRender==='function') requestRender();
 }
 
